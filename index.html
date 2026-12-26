@@ -3,9 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#FFF8F0">
+<meta name="theme-color" content="#FF6426">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="聚餐小助手">
+<meta name="description" content="大学生聚餐口味登记、选店打分、通勤估算、饭后二场与拍板结果卡">
 <title>聚餐小助手 · 口味登记</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
 <style>
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -220,6 +226,9 @@
         .cand-lines div { font-size: 12.5px; color: #4E4035; line-height: 1.6; }
         .cand-lines .warn { color: #C0392B; }
         .cand-del { margin-top: 8px; border: 0; background: none; color: #C9A99B; font-size: 12px; padding: 2px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+        .cand-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+        .cand-actions .cand-del { margin-top: 0; }
+        .cand-actions .decider-btn { padding: 7px 14px; font-size: 12.5px; }
 
         .preset-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
         .preset-row + .preset-row { border-top: 1px dashed #F3E5D7; }
@@ -237,6 +246,22 @@
         .commute-modes b { color: #E8501A; font-weight: 800; }
         .commute-group { margin-top: 6px; font-size: 11.5px; color: #7A6858; line-height: 1.55; }
         .commute-none { font-size: 11.5px; color: #A39283; background: #FAF6F1; border-style: dashed; }
+        .commute-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .commute-nav a, .commute-nav button { font-family: inherit; font-size: 11.5px; font-weight: 700; padding: 5px 9px; border-radius: 999px; border: 1px solid #F2D8C2; background: #FFF7F0; color: #C25A1E; text-decoration: none; cursor: pointer; }
+        .commute-nav a:active, .commute-nav button:active { transform: scale(.97); }
+        .commute-origins { margin-top: 8px; padding-top: 7px; border-top: 1px dashed #EEDCCB; font-size: 11.5px; color: #5B4A3C; }
+        .commute-origins > b { display: block; margin-bottom: 3px; color: #4E4035; font-size: 11.5px; }
+        .origin-row { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; padding: 2px 0; line-height: 1.5; }
+        .origin-row em { font-style: normal; color: #8D7C6E; }
+        .commute-meal-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 10px; }
+        .commute-meal-row label { font-size: 12.5px; font-weight: 700; color: #4E4035; }
+        .commute-meal-row input { font-family: inherit; font-size: 13px; padding: 6px 9px; border: 1.5px solid #F0DFD0; border-radius: 10px; background: #fff; color: #2B211A; }
+        .commute-meal-row .muted-p { margin: 0; font-size: 11.5px; }
+        .commute-backline { margin-top: 10px; padding: 10px 11px; background: #FFF9F3; border: 1px solid #F5E3D0; border-radius: 12px; font-size: 12.5px; color: #4E4035; }
+        .commute-backline > b { display: block; font-size: 12px; font-weight: 800; color: #C25A1E; margin-bottom: 3px; }
+        .cbl-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px dashed #F1E3D6; line-height: 1.5; }
+        .cbl-row:last-of-type { border-bottom: 0; }
+        .cbl-row em { font-style: normal; font-weight: 800; color: #B4530F; white-space: nowrap; }
         .pick-commute { margin: 8px 0 0; padding: 8px 11px; background: rgba(255,255,255,.72); border-radius: 10px; font-size: 12.5px; color: #4E4035; line-height: 1.6; }
         .pick-commute b { color: #C25A1E; }
         .foot-note-commute { text-align: left; line-height: 1.7; max-width: 800px; margin: 0 auto; padding-top: 2px; }
@@ -267,8 +292,10 @@
 
         /* ===== 精细化：店铺档案 / 招牌菜 / 搜索 ===== */
         .cand-facts { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 12px; color: #6B5B4D; }
-        .cand-facts span { white-space: nowrap; }
+        .cand-facts > span, .cand-tags > span, .cand-facets > span, .cand-metrics > span { min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+        .cand-facts span { white-space: normal; }
         .cand-facts .stars { color: #D97706; font-weight: 700; }
+        .cand-verify { margin-top: 5px; font-size: 11.5px; color: #8D7C6E; line-height: 1.55; word-break: break-word; }
         .cand-specials { margin-top: 8px; font-size: 12px; color: #7C6A5B; line-height: 1.8; }
         .sp-tag { display: inline-block; margin: 2px 4px 2px 0; padding: 1px 8px; border-radius: 999px; background: #FFF1E6; color: #8A4B1F; font-size: 11.5px; }
         .sp-tag.hit { background: #FFE1CC; color: #C2410C; font-weight: 800; box-shadow: inset 0 0 0 1px #FFB58A; }
@@ -316,6 +343,67 @@
         .cand-cost b { color: #8A4B1F; }
         .pick-result-cost { font-size: 13px; color: #7A3E12; font-weight: 700; margin-top: 4px; }
 
+        /* ===== 推荐理由到人 ===== */
+        .cand-people { margin-top: 8px; padding: 9px 11px; background: #FBF8F4; border: 1px dashed #EBDDD0; border-radius: 12px; font-size: 12.5px; line-height: 1.6; }
+        .cp-line { display: flex; gap: 5px; align-items: flex-start; }
+        .cp-line + .cp-line { margin-top: 3px; }
+        .cp-line.ok { color: #2F6B2F; }
+        .cp-line.warn { color: #B4470F; }
+        .cp-line.tip { color: #5B5AA6; }
+        .cp-line b { font-weight: 800; }
+        .pick-result-warn { margin: 6px 0 0; font-size: 12.5px; color: #B4470F; line-height: 1.55; }
+        .match-legend { font-size: 11.5px; color: #A39283; margin-top: 8px; line-height: 1.55; }
+
+        /* ===== 饭后二场安排 ===== */
+        .after-top-hint { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        .after-top-hint b { color: #7A3E12; }
+        .after-wish-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 12px; font-size: 12px; color: #8D7C6E; }
+        .after-wish { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: #FFF1E6; color: #B4530F; font-weight: 600; font-size: 12px; }
+        .after-idea-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .after-idea { text-align: left; border: 1.5px solid #F0DFD0; background: #fff; border-radius: 14px; padding: 10px 11px; cursor: pointer; font-family: inherit; color: #2B211A; transition: all .15s ease; }
+        .after-idea:active { transform: scale(.98); }
+        .after-idea.on { border-color: #FF7A45; background: #FFF4EC; box-shadow: 0 4px 12px rgba(255,90,31,.12); }
+        .after-idea .ai-top { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; }
+        .after-idea .ai-top span:first-child { font-size: 19px; }
+        .after-idea .ai-tip { display: block; margin-top: 3px; font-size: 11.5px; color: #8D7C6E; line-height: 1.45; }
+        .after-idea .ai-meta { display: block; margin-top: 4px; font-size: 11px; color: #B4530F; font-weight: 600; }
+        .after-idea.on .ai-meta::before { content: "✓ 已加入 · "; }
+        .after-plan-box { margin-top: 12px; padding: 12px 13px; background: #FFF9F4; border: 1px solid #F5E3D0; border-radius: 14px; }
+        .after-time-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .after-time-row label { display: block; font-size: 12px; color: #8D7C6E; margin-bottom: 5px; }
+        .after-time-row input { width: 100%; border: 1.5px solid #EFDFD0; background: #fff; border-radius: 11px; padding: 8px 10px; font-size: 14px; font-family: inherit; color: #2B211A; outline: none; }
+        .after-time-row input:focus { border-color: #FF7A45; }
+        .after-items { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+        .after-item { background: #fff; border: 1px solid #F2E3D5; border-radius: 12px; padding: 9px 10px; }
+        .after-item-head { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: #4E4035; }
+        .after-item-head span:first-child { font-size: 17px; }
+        .after-item-head button { margin-left: auto; border: 0; background: none; color: #C9A99B; font-size: 12px; cursor: pointer; text-decoration: underline; font-family: inherit; }
+        .after-item input { width: 100%; border: 1.5px solid #F0E2D4; background: #FFFCF9; border-radius: 9px; padding: 7px 9px; font-size: 12.5px; font-family: inherit; color: #4E4035; margin-top: 6px; outline: none; }
+        .after-item input:focus { border-color: #FF7A45; background: #fff; }
+        .after-timeline { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #EFDCCB; font-size: 12.5px; line-height: 1.65; color: #4E4035; }
+        .after-timeline .atl-time { display: inline-block; width: 82px; color: #B4530F; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .after-timeline .atl-meta { color: #8D7C6E; }
+        .after-status { margin-top: 8px; padding: 7px 10px; border-radius: 10px; font-size: 12px; line-height: 1.55; }
+        .after-status.ok { background: #ECF8EC; color: #2F6B2F; border: 1px solid #B9E0B9; }
+        .after-status.warn { background: #FFF1E8; color: #B4470F; border: 1px solid #FFD1B1; }
+        .after-status.info { background: #F4F1FF; color: #5B4BA8; border: 1px solid #DDD5F8; }
+        .after-note-input { margin-top: 10px; }
+
+        /* ===== 拍板结果卡 / 通用弹层 ===== */
+        .modal-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(43,33,26,.58); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 18px 12px calc(24px + env(safe-area-inset-bottom)); }
+        .card-modal { width: 100%; max-width: 560px; background: #fff; border-radius: 22px; box-shadow: 0 24px 60px rgba(30,15,5,.35); padding: 14px 14px 16px; margin: auto 0; }
+        .card-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 2px 10px; }
+        .card-modal-head b { font-size: 15px; color: #4E4035; }
+        .card-modal-close { border: 0; background: #F6EFE8; color: #7A6858; width: 30px; height: 30px; border-radius: 50%; font-size: 16px; cursor: pointer; line-height: 1; flex: none; }
+        .card-modal canvas { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid #F0E2D4; box-shadow: 0 8px 24px rgba(150,90,40,.12); }
+        .card-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+        .card-modal-actions .btn { padding: 11px 10px; font-size: 13px; }
+        .card-modal-actions .btn-full { grid-column: 1 / -1; }
+        .qr-wrap { margin-top: 12px; text-align: center; }
+        .qr-wrap canvas, .qr-wrap img { width: 220px; height: 220px; max-width: 82vw; background: #fff; border-radius: 14px; border: 1px solid #F0E2D4; padding: 8px; }
+        .qr-tip { font-size: 12px; color: #97877A; margin-top: 8px; line-height: 1.5; word-break: break-all; }
+        .decider-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
         /* ===== 主控制台 & 邀请 ===== */
         .invite-banner { margin: 0 0 14px; padding: 11px 14px; background: #FFF4E8; border: 1px solid #FFCFA8; border-radius: 14px; font-size: 13px; color: #8A4B1F; line-height: 1.6; }
         .invite-banner b { color: #C2410C; }
@@ -333,8 +421,33 @@
         .person-chip.todo { background: #FFF1E8; color: #B4470F; border-color: #FFC9A6; }
         .person-chip.extra { background: #F3F0FF; color: #5B4BA8; border-color: #D8D0F5; }
         .host-invite-box { margin-top: 10px; padding: 10px 12px; background: #FFF9F4; border: 1px dashed #F0CFB0; border-radius: 12px; font-size: 12.5px; color: #6B5B4D; line-height: 1.7; white-space: pre-wrap; word-break: break-all; }
+        .install-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 2px 0; }
+        .install-row .btn { padding: 8px 12px; font-size: 12.5px; border-radius: 12px; }
+        .pwa-state { font-size: 12px; color: #97877A; line-height: 1.5; }
+        .qr-box { margin-top: 10px; padding: 9px 12px; background: #FFFBF7; border: 1px solid #F1E3D6; border-radius: 12px; }
+        .qr-box summary { cursor: pointer; font-size: 13px; font-weight: 700; color: #4E4035; outline: none; }
+        .invite-qr { margin-top: 10px; text-align: center; }
+        .qr-img { display: inline-block; padding: 10px; background: #fff; border: 1px solid #F0DFD0; border-radius: 14px; }
+        .qr-img img { display: block; width: 216px; height: 216px; max-width: 100%; height: auto; image-rendering: pixelated; }
+        .qr-img svg { display: block; width: 216px; height: 216px; max-width: 100%; height: auto; }
+        .qr-loading { font-size: 12.5px; color: #97877A; padding: 14px 0; }
+        .qr-fallback { font-size: 12.5px; color: #8A4B12; background: #FFF4EC; border-radius: 12px; padding: 10px 12px; line-height: 1.65; text-align: left; }
+        .qr-fallback .btn { margin-top: 8px; }
+        .qr-tip { margin: 8px 0 0; font-size: 12px; color: #8D7C6E; line-height: 1.6; text-align: left; }
+        .pwa-steps { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 12px; }
+        .pwa-steps > div { padding: 9px 11px; background: #FFF9F4; border: 1px solid #F5E3D0; border-radius: 12px; }
+        .pwa-steps b { display: block; font-size: 13px; color: #3E3128; margin-bottom: 2px; }
+        .pwa-steps span { display: block; font-size: 12.5px; color: #6B5B4D; line-height: 1.6; }
+        .pwa-msg { margin: 0 0 10px; font-size: 13px; color: #B4470F; background: #FFF4EC; border-radius: 10px; padding: 8px 10px; line-height: 1.6; }
         .host-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
         .host-actions .btn { margin: 0; }
+        .session-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+        .session-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; border: 1px solid #F1E3D6; border-radius: 12px; background: #FFFBF7; }
+        .session-main { min-width: 0; }
+        .session-main b { display: block; font-size: 13px; color: #3E3128; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .session-main span { display: block; margin-top: 2px; font-size: 11.5px; color: #8D7C6E; }
+        .session-btns { display: flex; gap: 6px; flex: none; }
+        .session-btns .btn { padding: 7px 10px; font-size: 12px; }
         .host-import-res { margin-top: 10px; font-size: 12.5px; color: #2F6B2F; line-height: 1.6; }
         .host-import-res.bad { color: #B4470F; }
         .top3-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed #F1E3D6; font-size: 13px; }
@@ -475,6 +588,8 @@
             /* 主控台 */
             .host-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
             .host-grid .card { margin-bottom: 14px; }
+            .after-idea-grid { grid-template-columns: repeat(4, 1fr); }
+            .card-modal { max-width: 640px; padding: 18px; }
 
             /* 选店助手 */
             .pick-grid { display: grid; grid-template-columns: 1.06fr .94fr; gap: 20px; align-items: start; }
@@ -652,7 +767,7 @@
         return new TextDecoder().decode(bytes);
     }
 
-    function encCode(m) {
+    function slimOfMember(m) {
         var slim = {
             n: m.name, c: m.cls || '', s: m.spice, l: m.light || '都行',
             cu: m.cuisines || [], di: m.dishes || [], dn: m.dishNote || '',
@@ -669,40 +784,120 @@
         if (m.commute) slim.cm = m.commute;
         if (m.queue) slim.qu = m.queue;
         if (m.after && m.after.length) slim.af = m.after;
-        return 'FJ1.' + utf8ToB64(JSON.stringify(slim));
+        return slim;
+    }
+    function memberFromSlim(s) {
+        if (!s || !s.n || !s.s || !s.b) return null;
+        return normalizeMember({
+            id: '',
+            name: String(s.n).slice(0, 20),
+            cls: String(s.c || '').slice(0, 30),
+            from: String(s.fr || '').slice(0, 20),
+            spice: String(s.s),
+            light: String(s.l || '都行'),
+            ma: String(s.ma || '都行'),
+            cuisines: Array.isArray(s.cu) ? s.cu.map(String) : [],
+            dishes: Array.isArray(s.di) ? s.di.map(String) : [],
+            must: Array.isArray(s.mu) ? s.mu.map(String) : [],
+            dishNote: String(s.dn || '').slice(0, 40),
+            allergy: Array.isArray(s.al) ? s.al.map(String) : [],
+            avoid: Array.isArray(s.av) ? s.av.map(String) : [],
+            diet: String(s.dt || '无特殊要求'),
+            avoidNote: String(s.an || '').slice(0, 60),
+            budget: String(s.b),
+            maxPrice: Number(s.mp) || 0,
+            commute: String(s.cm || ''),
+            queue: String(s.qu || ''),
+            vibe: String(s.v || '都行'),
+            after: Array.isArray(s.af) ? s.af.map(String) : [],
+            ts: Number(s.t) || Date.now()
+        });
+    }
+    function encCode(m) {
+        return 'FJ1.' + utf8ToB64(JSON.stringify(slimOfMember(m)));
     }
 
     function decCode(code) {
-        var match = String(code || '').match(/FJ1\.[A-Za-z0-9\-_]+/);
+        var match = String(code || '').match(/FJ1\.[A-Za-z0-9\-_=]+/);
         if (!match) return null;
         try {
-            var s = JSON.parse(b64ToUtf8(match[0].slice(4)));
-            if (!s || !s.n || !s.s || !s.b) return null;
-            return normalizeMember({
-                id: '',
-                name: String(s.n).slice(0, 20),
-                cls: String(s.c || '').slice(0, 30),
-                from: String(s.fr || '').slice(0, 20),
-                spice: String(s.s),
-                light: String(s.l || '都行'),
-                ma: String(s.ma || '都行'),
-                cuisines: Array.isArray(s.cu) ? s.cu.map(String) : [],
-                dishes: Array.isArray(s.di) ? s.di.map(String) : [],
-                must: Array.isArray(s.mu) ? s.mu.map(String) : [],
-                dishNote: String(s.dn || '').slice(0, 40),
-                allergy: Array.isArray(s.al) ? s.al.map(String) : [],
-                avoid: Array.isArray(s.av) ? s.av.map(String) : [],
-                diet: String(s.dt || '无特殊要求'),
-                avoidNote: String(s.an || '').slice(0, 60),
-                budget: String(s.b),
-                maxPrice: Number(s.mp) || 0,
-                commute: String(s.cm || ''),
-                queue: String(s.qu || ''),
-                vibe: String(s.v || '都行'),
-                after: Array.isArray(s.af) ? s.af.map(String) : [],
-                ts: Number(s.t) || Date.now()
-            });
+            var s = JSON.parse(b64ToUtf8(match[0].replace(/=+$/, '').slice(4)));
+            return memberFromSlim(s);
         } catch (e) { return null; }
+    }
+
+    /* FJ3：压缩版回执码（deflate-raw + base64url），比 FJ1 短一截；浏览器不支持时自动退回 FJ1 */
+    function bytesToB64Url(bytes) {
+        var bin = '';
+        for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function b64UrlToBytes(str) {
+        var b = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+        while (b.length % 4) b += '=';
+        var bin = atob(b), a = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+        return a;
+    }
+    function canCompress() {
+        return typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined' && typeof Blob !== 'undefined' && typeof Response !== 'undefined';
+    }
+    function deflateRaw(u8) {
+        var stream = new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+        return new Response(stream).arrayBuffer().then(function (buf) { return new Uint8Array(buf); });
+    }
+    function inflateRaw(u8) {
+        var stream = new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        return new Response(stream).arrayBuffer().then(function (buf) { return new Uint8Array(buf); });
+    }
+    function encodeReceiptShort(m) {
+        if (!canCompress()) return Promise.resolve(encCode(m));
+        try {
+            var bytes = new TextEncoder().encode(JSON.stringify(slimOfMember(m)));
+            return deflateRaw(bytes).then(function (z) {
+                var out = 'FJ3.' + bytesToB64Url(z);
+                return out;
+            }).catch(function () { return encCode(m); });
+        } catch (e) { return Promise.resolve(encCode(m)); }
+    }
+    function decodeAnyReceipt(raw) {
+        var s = String(raw || '').trim();
+        if (/^FJ3\./.test(s)) {
+            if (!canCompress()) return Promise.resolve(null);
+            try {
+                return inflateRaw(b64UrlToBytes(s.slice(4))).then(function (u8) {
+                    return memberFromSlim(JSON.parse(new TextDecoder().decode(u8)));
+                }).catch(function () { return null; });
+            } catch (e) { return Promise.resolve(null); }
+        }
+        if (/^FJ1\./.test(s)) return Promise.resolve(decCode(s));
+        return Promise.resolve(null);
+    }
+
+    /* 群聊容错提取：整段聊天记录里挑出 FJ1/FJ2/FJ3 码；容忍全角句号、零宽字符、代码被换行拆开、重复粘贴 */
+    function extractReceiptCodes(text) {
+        var s = String(text || '')
+            .replace(/[\u200B-\u200D\uFEFF]/g, '')
+            .replace(/FJ(\d)[。．]/g, 'FJ$1.');
+        var out = [], re = /FJ([123])\./g, m;
+        while ((m = re.exec(s))) {
+            var i = re.lastIndex, buf = '';
+            while (i < s.length) {
+                var ch = s[i];
+                if (/[A-Za-z0-9\-_=]/.test(ch)) { buf += ch; i++; }
+                else if (/\s/.test(ch)) {
+                    // 允许回执码被聊天软件换行拆开，但下一段如果已经是新的 FJ1/FJ2/FJ3 码，就别把下一条的头吞进来
+                    var j = i;
+                    while (j < s.length && /\s/.test(s[j])) j++;
+                    if (/^FJ[123]\./.test(s.slice(j, j + 5)) || !/[A-Za-z0-9\-_=]/.test(s[j] || '')) break;
+                    i = j;
+                }
+                else break;
+            }
+            if (buf) out.push({ type: m[1], raw: 'FJ' + m[1] + '.' + buf.replace(/=+$/, '') });
+            re.lastIndex = i;
+        }
+        return out;
     }
 
     /* ================= 主控制台：局名 / 邀请 / 应到名单 ================= */
@@ -739,8 +934,14 @@
     function loadEvent() {
         try {
             var o = JSON.parse(localStorage.getItem(EVENT_KEY) || 'null');
-            return { title: (o && o.title) || '周末聚餐', host: (o && o.host) || '' };
-        } catch (e) { return { title: '周末聚餐', host: '' }; }
+            return {
+                title: (o && o.title) || '周末聚餐',
+                host: (o && o.host) || '',
+                timeText: (o && o.timeText) || '',
+                meetText: (o && o.meetText) || '',
+                cardNote: (o && o.cardNote) || ''
+            };
+        } catch (e) { return { title: '周末聚餐', host: '', timeText: '', meetText: '', cardNote: '' }; }
     }
     function saveEvent(ev) {
         try { localStorage.setItem(EVENT_KEY, JSON.stringify(ev)); } catch (e) {}
@@ -768,8 +969,91 @@
     function inviteTextOf(ev) {
         return '🍜【' + ev.title + '】口味登记开始啦\n' +
             (ev.host ? '组织者：' + ev.host + '\n' : '') +
+            (ev.timeText ? '⏰ 时间：' + ev.timeText + '\n' : '') +
+            (ev.meetText ? '📍 集合：' + ev.meetText + '\n' : '') +
             '花 1 分钟点开填一下（5 步精细登记）：口味、必吃菜、过敏、预算、通勤，我来汇总选店👇\n' + inviteLinkOf(ev) + '\n' +
             '填完点「一键复制回执」发回群里就行';
+    }
+
+    /* ================= 多局管理：历史局归档 / 恢复 / 开新局 ================= */
+    var SESS_KEY = 'canju_sessions_v1';
+    function loadSessions() {
+        try { var a = JSON.parse(localStorage.getItem(SESS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    }
+    function saveSessions(a) {
+        try { localStorage.setItem(SESS_KEY, JSON.stringify(a.slice(0, 10))); } catch (e) {}
+    }
+    function fmtSessionDate(ts) {
+        var d = new Date(Number(ts) || Date.now());
+        function p(n) { return (n < 10 ? '0' : '') + n; }
+        return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }
+    function snapshotCurrent(name) {
+        var ev = loadEvent();
+        return {
+            id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+            title: name || ev.title || '未命名聚餐',
+            updatedAt: Date.now(),
+            event: { title: ev.title, host: ev.host, timeText: ev.timeText, meetText: ev.meetText, cardNote: ev.cardNote },
+            roster: loadRoster(),
+            decided: loadDecided(),
+            expected: loadExpected(),
+            after: loadAfterPlan()
+        };
+    }
+    function archiveCurrent(silent) {
+        var roster = loadRoster();
+        if (!roster.length && !loadDecided()) {
+            if (!silent) toast('当前这一局还没有登记，先不用存');
+            return null;
+        }
+        var snap = snapshotCurrent(loadEvent().title);
+        var list = loadSessions();
+        list.unshift(snap);
+        saveSessions(list);
+        return snap;
+    }
+    function applySessionSnapshot(s) {
+        saveEvent({
+            title: (s.event && s.event.title) || s.title || '周末聚餐',
+            host: (s.event && s.event.host) || '',
+            timeText: (s.event && s.event.timeText) || '',
+            meetText: (s.event && s.event.meetText) || '',
+            cardNote: (s.event && s.event.cardNote) || ''
+        });
+        saveRoster((s.roster || []).map(normalizeMember));
+        saveDecided(s.decided || null);
+        saveExpected(s.expected || []);
+        if (s.after && Array.isArray(s.after.items)) saveAfterPlan(s.after);
+        else saveAfterPlan({ items: [], start: '19:30', backBy: '22:30', note: '' });
+        try { localStorage.removeItem(INVITE_KEY); localStorage.removeItem(ME_KEY); } catch (e) {}
+        lastImport = null;
+    }
+    function restoreSession(id) {
+        var list = loadSessions(), s = null;
+        for (var i = 0; i < list.length; i++) if (list[i].id === id) s = list[i];
+        if (!s) return null;
+        // 先把当前局也存一份，恢复历史不丢当前数据
+        if (loadRoster().length || loadDecided()) archiveCurrent(true);
+        applySessionSnapshot(s);
+        return s;
+    }
+    function startNewRound() {
+        var oldEv = loadEvent(), curRoster = loadRoster(), curD = loadDecided();
+        if (curRoster.length || curD) archiveCurrent(true);
+        var seq = (Number(localStorage.getItem('canju_round_seq_v1')) || 0) + 1;
+        try { localStorage.setItem('canju_round_seq_v1', String(seq)); } catch (e) {}
+        try {
+            localStorage.removeItem(KEY);
+            localStorage.removeItem(DECIDED_KEY);
+            localStorage.removeItem(EXPECT_KEY);
+            localStorage.removeItem(INVITE_KEY);
+            localStorage.removeItem(AFTER_PLAN_KEY);
+            localStorage.removeItem(ME_KEY);
+        } catch (e) {}
+        saveEvent({ title: '第 ' + seq + ' 局聚餐', host: oldEv.host || '', timeText: '', meetText: '', cardNote: '' });
+        lastImport = null;
+        return seq;
     }
 
     /* ================= 选店助手数据 ================= */
@@ -942,6 +1226,103 @@
             { n: '烤牛仔骨', c: '牛羊肉', d: '' }, { n: '黑松露火腿蘑菇披萨', c: '披萨', d: '122 人推荐' },
             { n: '辣味萨拉米披萨', c: '披萨', d: '' }, { n: '黑松露奶油蘑菇汤', c: '', d: '181 人推荐' },
             { n: '巴斯克乳酪蛋糕', c: '甜品 / 奶茶', d: '' }, { n: '烤菠萝', c: '甜品 / 奶茶', d: '' }
+          ] },
+
+        /* —— 2026-12-26 新增：铁锅炖 / 鸡鸭鹅 / 铜锅涮肉 / 清真固始鹅块（信息来自抖音生活服务公开商家页，以平台实时为准） —— */
+        { key: 'miaoshixiong', name: '苗师兄铁锅炖·新派东北菜(永和时光里店)', cuisine: '东北菜', price: 58, spice: '辣度可调/有不辣', distKm: 1.6, area: '距郑东校区约 1.6km（永和时光里 4 层）', light: '适中',
+          floor: '永和时光里 4 层', phone: '15294965421 / 15893078062', verified: '2026-12-26', rooms: false, halal: false, veg: false,
+          rating: 4.3, reviewsText: '好评 100+', hours: '周一至周日 10:00–22:00', tags: ['商场内', '东北风装修', '可订座'],
+          deals: [{ n: '土鸡/排骨锅任选 4 人餐', p: 352 }, { n: '土鸡/大鹅/排骨锅任选 2–3 人餐', p: 192 }],
+          note: '永和时光里 4 层，主打铁锅炖：铁锅炖鲜鹅、土鸡炖榛蘑、黑土猪排骨；有表演和围裙等细节服务',
+          dishTags: ['铁锅炖', '鹅（烧鹅/鹅块）', '鸡（大盘鸡/黄焖鸡）', '排骨 / 猪蹄', '家常炒菜'],
+          dishInfo: { '铁锅炖': '铁锅炖鲜鹅、黑土猪排骨、土鸡炖榛蘑', '鹅（烧鹅/鹅块）': '铁锅炖鲜鹅', '鸡（大盘鸡/黄焖鸡）': '土鸡炖榛蘑', '排骨 / 猪蹄': '黑土猪排骨、招财排骨鸡爪锅', '家常炒菜': '青柠锅包肉、空气豆腐丸子' },
+          specials: [
+            { n: '黑土猪排骨', c: '排骨 / 猪蹄', d: '33 人推荐' },
+            { n: '铁锅炖鲜鹅', c: '鹅（烧鹅/鹅块）', d: '14 人推荐' },
+            { n: '土鸡炖榛蘑', c: '鸡（大盘鸡/黄焖鸡）', d: '13 人推荐' },
+            { n: '招财排骨鸡爪锅', c: '排骨 / 猪蹄', d: '' },
+            { n: '青柠锅包肉', c: '家常炒菜', d: '' },
+            { n: '空气豆腐丸子', c: '家常炒菜', d: '' }
+          ] },
+        { key: 'laoyuanzi', name: '老院子地锅鸡', cuisine: '家常菜', price: 43, spice: '微辣为主', distKm: 1.5, area: '距郑东校区约 1.5km（建业智慧港 B 座 1 楼）', light: '适中',
+          floor: '建业智慧港 B 座 1 楼 112 商铺（赵一鸣零食后面）', phone: '17788137756', verified: '2026-12-26', rooms: false, halal: false, veg: false,
+          rating: 4.6, reviewsText: '好评上千 · 99%', hours: '周一至周日 10:00–23:00', tags: ['柴火灶', '适合聚餐', '烟火气'],
+          deals: [{ n: '6–8 人柴鸡大鹅五花肉地锅鸡餐', p: 282 }, { n: '2–3 人超值地锅鸡餐', p: 92 }],
+          note: '建业智慧港 B 座 1 楼（赵一鸣零食后面），柴火地锅鸡；6–8 人团圆餐含柴鸡、大鹅、五花肉；饭点人多建议提前问位',
+          dishTags: ['铁锅炖', '鸡（大盘鸡/黄焖鸡）', '鹅（烧鹅/鹅块）', '排骨 / 猪蹄', '家常炒菜'],
+          dishInfo: { '铁锅炖': '柴火地锅鸡、地锅大鹅', '鸡（大盘鸡/黄焖鸡）': '柴鸡', '鹅（烧鹅/鹅块）': '大鹅', '排骨 / 猪蹄': '排骨', '家常炒菜': '干豆角、茶树菇、地锅饼' },
+          specials: [
+            { n: '地锅鸡（柴鸡）', c: '鸡（大盘鸡/黄焖鸡）', d: '招牌现炖' },
+            { n: '地锅大鹅', c: '鹅（烧鹅/鹅块）', d: '6–8 人餐可选' },
+            { n: '地锅饼', c: '家常炒菜', d: '420 人推荐' },
+            { n: '干豆角', c: '家常炒菜', d: '224 人推荐' },
+            { n: '茶树菇', c: '家常炒菜', d: '119 人推荐' },
+            { n: '川粉', c: '家常炒菜', d: '158 人推荐' }
+          ] },
+        { key: 'laolaojia', name: '姥姥家大锅台饭店', cuisine: '家常菜', price: 51, spice: '辣度可调/有不辣', distKm: 4.5, area: '距郑东校区约 4.5km（熊儿河路与中兴路交叉口东南）', light: '适中',
+          floor: '1 楼大锅台', phone: '0371-66677755 / 15237139889', verified: '2026-12-26', rooms: false, halal: false, veg: false,
+          rating: 4.4, reviewsText: '好评 100+ · 90%', hours: '周一至周日 10:30–14:00 / 17:00–22:30', tags: ['大锅台', '适合多人聚餐'],
+          deals: [{ n: '5–6 人豪华三拼', p: 182 }, { n: '4–5 人套餐', p: 142 }, { n: '3–4 人干饭套餐', p: 82 }],
+          note: '三拼锅可选五香 / 微辣 / 麻辣（3–4 人 ¥82、5–6 人 ¥182）；离校区约 4.5km，适合人多的局',
+          dishTags: ['铁锅炖', '鸡（大盘鸡/黄焖鸡）', '排骨 / 猪蹄', '鹅（烧鹅/鹅块）', '家常炒菜'],
+          dishInfo: { '铁锅炖': '三拼大锅台（五香/微辣/麻辣可选）', '鸡（大盘鸡/黄焖鸡）': '地锅鸡', '排骨 / 猪蹄': '排骨', '鹅（烧鹅/鹅块）': '大鹅', '家常炒菜': '干豆角、茶树菇、玉米饼' },
+          specials: [
+            { n: '地锅鸡', c: '鸡（大盘鸡/黄焖鸡）', d: '三拼锅可选' },
+            { n: '排骨', c: '排骨 / 猪蹄', d: '68 人推荐' },
+            { n: '大鹅', c: '鹅（烧鹅/鹅块）', d: '' },
+            { n: '玉米饼', c: '家常炒菜', d: '49 人推荐' },
+            { n: '干豆角', c: '家常炒菜', d: '' }
+          ] },
+        { key: 'fanlaoqi', name: '樊老七乡野地锅柴鸡(相济路店)', cuisine: '家常菜', price: 50, spice: '辣度可调/有不辣', distKm: 4.4, area: '距郑东校区约 4.4km（庙张街 2 号观屿国际门面）', light: '适中',
+          floor: '临街门面，有单间', phone: '19900937187', verified: '2026-12-26', rooms: true, halal: false, veg: false,
+          rating: 4.6, reviewsText: '好评上千 · 97%', hours: '周一至周日 09:30–15:00 / 17:30–23:45', tags: ['有单间', '适合聚餐', '柴鸡现炖'],
+          deals: [{ n: '山火慢炖大鹅 4–5 人餐', p: 183 }, { n: '柴鸡+排骨 2–3 人餐', p: 112 }],
+          note: '有单间适合团队（用户评价提及），招牌柴鸡、排骨、山火慢炖大鹅；离校区约 4.4km',
+          dishTags: ['铁锅炖', '鸡（大盘鸡/黄焖鸡）', '鹅（烧鹅/鹅块）', '排骨 / 猪蹄', '家常炒菜'],
+          dishInfo: { '铁锅炖': '乡野地锅柴鸡、山火慢炖大鹅', '鸡（大盘鸡/黄焖鸡）': '柴鸡', '鹅（烧鹅/鹅块）': '大鹅', '排骨 / 猪蹄': '排骨', '家常炒菜': '干豆角、茶树菇、老豆腐' },
+          specials: [
+            { n: '柴鸡', c: '鸡（大盘鸡/黄焖鸡）', d: '390 人推荐' },
+            { n: '排骨', c: '排骨 / 猪蹄', d: '335 人推荐' },
+            { n: '山火慢炖大鹅', c: '鹅（烧鹅/鹅块）', d: '4–5 人餐' },
+            { n: '茶树菇', c: '家常炒菜', d: '223 人推荐' },
+            { n: '五花肉', c: '家常炒菜', d: '109 人推荐' }
+          ] },
+        { key: 'zhengaiguo', name: '郑爱锅清真固始鹅块(康平苑店)', cuisine: '家常菜', price: 19, spice: '微辣为主', distKm: 5.9, area: '距郑东校区约 5.9km（康平路 18 号，近郑州东站）', light: '适中',
+          floor: '康平苑临街店', phone: '17737402000', verified: '2026-12-26', rooms: false, halal: true, veg: false,
+          rating: null, reviewsText: '新店 · 近期好评', hours: '周一至周日 10:00–14:00 / 17:00–23:00', tags: ['清真', '含自助涮菜', '性价比高'],
+          deals: [{ n: '3–4 人清真固始鹅块套餐（含自助区）', p: 62 }, { n: '5–6 人套餐', p: 110 }],
+          note: '清真固始鹅块，锅边可涮不限量时令涮菜和粥品；3–4 人餐 ¥62、5–6 人餐 ¥110；离校区约 5.9km',
+          dishTags: ['鹅（烧鹅/鹅块）', '火锅', '家常炒菜'],
+          dishInfo: { '鹅（烧鹅/鹅块）': '清真固始鹅块、鹅杂', '火锅': '鹅汤涮菜（自助区）', '家常炒菜': '牛排' },
+          specials: [
+            { n: '清真固始鹅块', c: '鹅（烧鹅/鹅块）', d: '招牌' },
+            { n: '鹅杂（鹅肠+鹅胗）', c: '鹅（烧鹅/鹅块）', d: '套餐含' },
+            { n: '牛排', c: '家常炒菜', d: '用户评价提及' }
+          ] },
+        { key: 'halal-lamian', name: '清真·兰州拉面(博雅店)', cuisine: '小吃快餐', price: 12, spice: '辣度可调/有不辣', distKm: 1.42, area: '距郑东校区约 1.4km（永和龙子湖中央广场 B1F-1）', light: '适中',
+          floor: '永和龙子湖中央广场 B1F-1', phone: '15609727166', verified: '2026-12-26', rooms: false, halal: true, veg: false,
+          rating: null, reviewsText: '好评 · 暂无评分', hours: '周一至周日 09:00–21:00', tags: ['清真', '出餐快', '预算友好'],
+          deals: [{ n: '牛肉拉面+煎蛋单人餐', p: 6.9 }, { n: '牛肉拉面双人餐', p: 22.8 }],
+          note: '清真兰州拉面，人均 12 元，出餐快、预算友好；点单时可以跟店员说免辣 / 不加肉；聚餐氛围一般，适合赶时间的一顿',
+          dishTags: ['烩面 / 面条', '牛羊肉', '家常炒菜'],
+          dishInfo: { '烩面 / 面条': '牛肉拉面、炒饭', '牛羊肉': '牛肉拉面', '家常炒菜': '煎蛋、炒饭' },
+          specials: [
+            { n: '牛肉拉面', c: '烩面 / 面条', d: '招牌' },
+            { n: '蛋炒饭', c: '家常炒菜', d: '用户评价推荐' }
+          ] },
+        { key: 'meilin', name: '美林半闲斋羊肉铺(龙子湖店)', cuisine: '火锅', price: 70, spice: '辣度可调/有不辣', distKm: 2.0, area: '距郑东校区约 2.0km（经学街 12 号 2 层 201 室）', light: '清淡友好',
+          floor: '经学街 12 号 2 层 201 室', phone: '0371-61550066 / 19937806061', verified: '2026-12-26', rooms: false, halal: false, veg: false,
+          rating: 4.6, reviewsText: '好评上千 · 98%', hours: '周一至周日 10:00–22:30', tags: ['铜锅涮肉', '环境安静', '适合聚餐'],
+          deals: [{ n: '5–6 人好友小聚涮羊肉餐', p: 512 }, { n: '2–3 人涮羊肉餐', p: 192 }],
+          note: '铜锅清水涮羊肉，主打草原羔羊肉卷、手切羔羊肉、麻酱蘸料；环境安静能坐住聊天，人均 70',
+          dishTags: ['火锅', '牛羊肉', '家常炒菜'],
+          dishInfo: { '火锅': '铜锅涮羊肉', '牛羊肉': '草原羔羊肉卷、手切羔羊肉、安格斯腹肉肥牛', '家常炒菜': '手工菠菜面、黑虎虾滑、云南鹿茸菌' },
+          specials: [
+            { n: '草原羔羊肉卷', c: '牛羊肉', d: '245 人推荐' },
+            { n: '手切羔羊肉', c: '牛羊肉', d: '199 人推荐' },
+            { n: '手工菠菜面', c: '家常炒菜', d: '72 人推荐' },
+            { n: '黑虎虾滑', c: '家常炒菜', d: '54 人推荐' },
+            { n: '云南鹿茸菌', c: '家常炒菜', d: '23 人推荐' }
           ] }
     ];
 
@@ -1075,12 +1456,23 @@
     }
     function candMeta2(c) {
         var p = presetOfCand(c) || c || {};
+        var flags = Array.isArray(p.flags) ? p.flags : [];
+        var tags = (Array.isArray(p.tags) ? p.tags : []).concat(flags).filter(function (t, i, a) { return t && a.indexOf(t) === i; });
+        var tagTxt = tags.join(' ');
+        var isPreset = !!(p.key || p.presetKey || (c && c.presetKey));
         return {
             rating: p.rating || 0,
             reviewsText: p.reviewsText || '',
             hours: p.hours || '',
-            tags: p.tags || [],
-            deals: p.deals || []
+            tags: tags,
+            deals: p.deals || [],
+            floor: p.floor || '',
+            phone: p.phone || '',
+            booking: !!p.booking || /可订座|订座|预订/.test(tagTxt),
+            rooms: !!p.rooms || /包厢|包间|单间/.test(tagTxt),
+            halal: !!p.halal || /清真/.test(tagTxt),
+            veg: !!p.veg || /素食/.test(tagTxt),
+            verified: p.verified || (isPreset ? '2026-12-26' : '')
         };
     }
 
@@ -1166,16 +1558,106 @@
         return e.people + ' 人往返约：' + parts.join(' · ');
     }
 
+    function navLinksHTML(cand) {
+        if (!cand || !cand.name) return '';
+        var q = encodeURIComponent(cand.name + ' 郑州');
+        return '<div class="commute-nav">' +
+            '<a href="https://uri.amap.com/search?keyword=' + q + '&city=' + encodeURIComponent('郑州') + '&view=map" target="_blank" rel="noopener">🗺️ 高德搜索 / 导航</a>' +
+            '<a href="https://api.map.baidu.com/geocoder?address=' + q + '&output=html&src=jucan-helper" target="_blank" rel="noopener">📍 百度地图</a>' +
+            '<button type="button" data-copy-cand="' + esc(cand.name) + '">📋 复制店名</button>' +
+            '</div>';
+    }
+    function originGroupsHTML(roster) {
+        if (!roster || !roster.length) return '';
+        var groups = {};
+        roster.forEach(function (m) {
+            var k = String(m.from || '').trim() || '未填出发地';
+            (groups[k] = groups[k] || []).push(m.name);
+        });
+        var keys = Object.keys(groups).sort(function (a, b) {
+            if (a === '未填出发地') return 1;
+            if (b === '未填出发地') return -1;
+            return groups[b].length - groups[a].length;
+        });
+        return '<div class="commute-origins"><b>🧑‍🤝‍🧑 出发地分组（谁顺路一起走）</b>' + keys.map(function (k) {
+            var arr = groups[k];
+            return '<div class="origin-row"><span>📍 <b>' + esc(k) + '</b>（' + arr.length + ' 人）</span><em>' + esc(arr.join('、')) + (arr.length > 1 ? ' · 可约一起走' : '') + '</em></div>';
+        }).join('') + '</div>';
+    }
     function commuteBlockHTML(cand, roster) {
         var km = parseDistKm(cand);
         if (!km) {
-            return '<div class="commute commute-none">🚏 通勤：还没填距校区距离，补上公里数后自动估算通勤费用</div>';
+            return '<div class="commute commute-none">🚏 通勤：还没填距校区距离，补上公里数后自动估算通勤费用' + navLinksHTML(cand) + '</div>';
         }
         var e = commuteEstimate(km, roster.length);
         return '<div class="commute">' +
             '<div class="commute-head"><b>🚏 通勤参考</b><span>按 ' + fmtDist(km) + ' 估算</span></div>' +
             '<div class="commute-modes">' + commuteModesHTML(e) + '</div>' +
             '<div class="commute-group">' + commuteGroupText(e) + '</div>' +
+            navLinksHTML(cand) +
+            originGroupsHTML(roster) +
+            '</div>';
+    }
+
+    /* 可执行通勤：开饭时间 + 集合/回程倒推（主控台展示） */
+    var MEAL_TIME_KEY = 'canju_meal_time_v1';
+    function extractMealTime(ev) {
+        var m = String((ev && ev.timeText) || '').match(/([01]?\d|2[0-3])\s*[:：点时]\s*(\d{1,2})?/);
+        if (!m) return '';
+        var h = Number(m[1]), mi = Number(m[2] || 0);
+        if (isNaN(h) || h > 23 || mi > 59) return '';
+        return (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi;
+    }
+    function loadMealTime() {
+        try { var v = localStorage.getItem(MEAL_TIME_KEY); if (v && /^\d{2}:\d{2}$/.test(v)) return v; } catch (e) {}
+        return extractMealTime(loadEvent()) || '18:00';
+    }
+    function saveMealTime(v) { try { localStorage.setItem(MEAL_TIME_KEY, v); } catch (e) {} }
+    function commuteCoreHTML(cand, roster, mealHM) {
+        var km = parseDistKm(cand);
+        var h = '';
+        if (!km) {
+            h += '<p class="muted-p">这家还没填距校区距离，补上公里数后才能估通勤和倒推集合时间。</p>';
+        } else {
+            var e = commuteEstimate(km, roster.length);
+            var mealM = parseHM(mealHM); if (mealM < 0) mealM = 18 * 60;
+            var plan = loadAfterPlan();
+            var backM = parseHM(plan.backBy); if (backM < 0) backM = 22 * 60 + 30;
+            var rows = [];
+            if (km <= COMMUTE.walkMaxKm) rows.push({ icon: '🚶', name: '步行', min: e.walk.min, fare: '' });
+            if (km <= COMMUTE.bikeMaxKm) rows.push({ icon: '🚲', name: '单车', min: e.bike.min, fare: '¥' + e.bike.fare });
+            rows.push({ icon: '🚇', name: '地铁', min: e.metro.min, fare: '¥' + e.metro.fare });
+            rows.push({ icon: '🚕', name: '打车', min: e.taxi.min, fare: '约 ¥' + Math.round(e.taxi.fare) });
+            h += '<div class="commute-modes">' + commuteModesHTML(e) + '</div>';
+            h += '<div class="commute-backline">' +
+                '<b>⏰ 去程 · 集合倒推（' + fmtHM(mealM) + ' 开饭，提前 10 分钟到）</b>' +
+                rows.map(function (r) {
+                    var dep = mealM - r.min - 10;
+                    return '<div class="cbl-row"><span>' + r.icon + ' ' + r.name + '约 ' + r.min + ' 分钟' + (r.fare ? ' · ' + r.fare : '') + '</span><em>最晚 ' + fmtHM(dep) + ' 出发</em></div>';
+                }).join('') +
+                '<b style="margin-top:10px">🛏️ 回程 · 最晚离店倒推（' + fmtHM(backM) + ' 前回宿舍）</b>' +
+                rows.map(function (r) {
+                    var lv = backM - r.min - 5;
+                    return '<div class="cbl-row"><span>' + r.icon + ' ' + r.name + '约 ' + r.min + ' 分钟</span><em>最晚 ' + fmtHM(lv) + ' 离店</em></div>';
+                }).join('') +
+                '<p class="host-note" style="margin-top:6px">按餐厅距郑东校区距离估算，堵车 / 等位 / 找店会多花几分钟；实际导航以高德 / 百度为准。回程最晚时间跟「饭后二场」里的最晚回宿舍时间联动。</p>' +
+                '</div>';
+        }
+        h += originGroupsHTML(roster);
+        return h;
+    }
+    function commutePlanHTML() {
+        var d = loadDecided();
+        if (!d) return '';
+        var cand = candFromDecided(d), roster = loadRoster();
+        if (!cand) return '';
+        var meal = loadMealTime();
+        return '<div class="card" id="commute-plan">' +
+            '<h3 class="sec-title">🚏 通勤 · 怎么去、几点集合</h3>' +
+            '<div class="commute-head"><b>' + esc(cand.name) + '</b><span>' + (parseDistKm(cand) ? '距郑东校区约 ' + fmtDist(parseDistKm(cand)) : '还没填距离') + '</span></div>' +
+            '<div class="commute-meal-row"><label for="commute-meal-time">🍚 开饭时间</label><input type="time" id="commute-meal-time" step="300" value="' + esc(meal) + '"><span class="muted-p">改一下时间，下面集合 / 回程自动重算</span></div>' +
+            '<div id="commute-core">' + commuteCoreHTML(cand, roster, meal) + '</div>' +
+            navLinksHTML(cand) +
             '</div>';
     }
 
@@ -1257,41 +1739,102 @@
             (m.allergy || []).forEach(function (a) { var k = a + '过敏'; avCnt[k] = (avCnt[k] || 0) + 1; });
             if (m.diet === '素食') avCnt['素食'] = (avCnt['素食'] || 0) + 1;
         });
-        var risks = [], riskKeys = {};
-        function addRisk(key, text) { if (riskKeys[key]) return; riskKeys[key] = 1; risks.push(text); }
+        var risks = [], riskKeys = {}, riskFlags = {};
+        function addRisk(key, text) { riskFlags[key] = 1; if (riskKeys[key]) return; riskKeys[key] = 1; risks.push(text); }
         var allText = spText + ' ' + (cand.note || '') + ' ' + tags.join(' ');
         var meats = [];
         if (tags.indexOf('鸡（大盘鸡/黄焖鸡）') > -1) meats.push('鸡');
         if (tags.indexOf('鸭（烤鸭/啤酒鸭）') > -1) meats.push('鸭');
         if (tags.indexOf('鹅（烧鹅/鹅块）') > -1) meats.push('鹅');
-        if (avCnt['不吃鸡鸭鹅'] && meats.length) addRisk('鸡鸭鹅', '不吃鸡鸭鹅 ' + avCnt['不吃鸡鸭鹅'] + ' 人（招牌有' + meats.join('、') + '）');
-        if (avCnt['不吃牛羊肉'] && (tags.indexOf('牛羊肉') > -1 || cand.cuisine === '火锅' || cand.cuisine === '烧烤' || cand.cuisine === '西北面食')) {
-            addRisk('牛羊', '不吃牛羊肉 ' + avCnt['不吃牛羊肉'] + ' 人（烤肉 / 牛羊肉菜多）');
-        }
-        if (avCnt['不吃猪肉'] && (tags.indexOf('排骨 / 猪蹄') > -1 || cand.cuisine === '烧烤' || /五花肉|梅花肉|东坡肉|红烧肉|腊肉|排骨|猪手|猪蹄/.test(allText))) {
-            addRisk('猪', '不吃猪肉 ' + avCnt['不吃猪肉'] + ' 人（五花肉 / 排骨 / 猪蹄类多）');
-        }
+        var hasPoultry = meats.length > 0;
+        var hasBeef = tags.indexOf('牛羊肉') > -1 || cand.cuisine === '火锅' || cand.cuisine === '烧烤' || cand.cuisine === '西北面食';
+        var hasPork = tags.indexOf('排骨 / 猪蹄') > -1 || cand.cuisine === '烧烤' || /五花肉|梅花肉|东坡肉|红烧肉|腊肉|排骨|猪手|猪蹄/.test(allText);
+        var hasSeafood = cand.cuisine === '日韩料理' || cand.cuisine === '粤菜' || tags.indexOf('虾蟹 / 小龙虾') > -1 || tags.indexOf('鱼（烤鱼/酸菜鱼）') > -1 || /海鲜|生蚝|虾|蟹|鱼|寿司|刺身/.test(allText);
+        var hasRaw = cand.cuisine === '日韩料理' || /刺身|寿司|生腌/.test(allText);
+        var hasOrgan = cand.cuisine === '火锅' || cand.cuisine === '烧烤' || /毛肚|肥肠|腰片|黄喉|牛杂|内脏/.test(allText);
+        var hasMushroom = /菌汤|菌菇|香菇|茶树菇|金针菇/.test(allText);
+        var hasCilantro = cand.cuisine === '火锅';
+        var halal = roster.filter(function (m) { return m.diet === '清真'; }).length;
+        var km = parseDistKm(cand);
+
+        if (avCnt['不吃鸡鸭鹅'] && hasPoultry) addRisk('鸡鸭鹅', '不吃鸡鸭鹅 ' + avCnt['不吃鸡鸭鹅'] + ' 人（招牌有' + meats.join('、') + '）');
+        if (avCnt['不吃牛羊肉'] && hasBeef) addRisk('牛羊', '不吃牛羊肉 ' + avCnt['不吃牛羊肉'] + ' 人（烤肉 / 牛羊肉菜多）');
+        if (avCnt['不吃猪肉'] && hasPork) addRisk('猪', '不吃猪肉 ' + avCnt['不吃猪肉'] + ' 人（五花肉 / 排骨 / 猪蹄类多）');
         if (avCnt['海鲜过敏'] || avCnt['不吃海鲜']) {
-            if (cand.cuisine === '日韩料理' || cand.cuisine === '粤菜' || tags.indexOf('虾蟹 / 小龙虾') > -1 || tags.indexOf('鱼（烤鱼/酸菜鱼）') > -1 || /海鲜|生蚝|虾|蟹|鱼|寿司|刺身/.test(allText)) {
+            if (hasSeafood) {
                 var seaParts = [];
                 if (avCnt['海鲜过敏']) seaParts.push('海鲜过敏 ' + avCnt['海鲜过敏'] + ' 人');
                 if (avCnt['不吃海鲜']) seaParts.push('不吃海鲜 ' + avCnt['不吃海鲜'] + ' 人');
                 addRisk('海鲜', seaParts.join('、') + '（菜单有海鲜 / 鱼虾）');
             }
         }
-        if (avCnt['不吃生冷'] && (cand.cuisine === '日韩料理' || /刺身|寿司|生腌/.test(allText))) addRisk('生冷', '不吃生冷 ' + avCnt['不吃生冷'] + ' 人（有刺身 / 寿司）');
-        if (avCnt['不吃内脏'] && (cand.cuisine === '火锅' || cand.cuisine === '烧烤' || /毛肚|肥肠|腰片|黄喉|牛杂|内脏/.test(allText))) {
-            addRisk('内脏', '不吃内脏 ' + avCnt['不吃内脏'] + ' 人（有毛肚 / 肥肠 / 腰片类）');
-        }
+        if (avCnt['不吃生冷'] && hasRaw) addRisk('生冷', '不吃生冷 ' + avCnt['不吃生冷'] + ' 人（有刺身 / 寿司）');
+        if (avCnt['不吃内脏'] && hasOrgan) addRisk('内脏', '不吃内脏 ' + avCnt['不吃内脏'] + ' 人（有毛肚 / 肥肠 / 腰片类）');
         if (avCnt['素食'] && cand.cuisine !== '素食轻食' && cand.cuisine !== '甜品饮品') addRisk('素食', '素食 ' + avCnt['素食'] + ' 人（这家以荤菜 / 综合菜为主，需另点素菜）');
-        if (avCnt['不吃菌菇'] && /菌汤|菌菇|香菇|茶树菇|金针菇/.test(allText)) addRisk('菌菇', '不吃菌菇 ' + avCnt['不吃菌菇'] + ' 人（锅底 / 菜里有菌菇）');
-        if (avCnt['不吃香菜'] && cand.cuisine === '火锅') addRisk('香菜', '不吃香菜 ' + avCnt['不吃香菜'] + ' 人（蘸料台有香菜）');
+        if (avCnt['不吃菌菇'] && hasMushroom) addRisk('菌菇', '不吃菌菇 ' + avCnt['不吃菌菇'] + ' 人（锅底 / 菜里有菌菇）');
+        if (avCnt['不吃香菜'] && hasCilantro) addRisk('香菜', '不吃香菜 ' + avCnt['不吃香菜'] + ' 人（蘸料台有香菜）');
         if ((cand.cuisine === '川湘菜' || cand.cuisine === '火锅') && cand.spice !== '辣度可调/有不辣' && avCnt['不吃辣']) addRisk('辣', '不吃辣 ' + avCnt['不吃辣'] + ' 人');
-        var halal = roster.filter(function (m) { return m.diet === '清真'; }).length;
-        if (halal && (tags.indexOf('排骨 / 猪蹄') > -1 || /猪肉|五花肉|东坡肉|红烧肉|腊肉|排骨|猪蹄|肥肠/.test(allText))) {
-            addRisk('清真', '清真 ' + halal + ' 人（这家有猪肉类菜）');
-        }
+        if (halal && hasPork) addRisk('清真', '清真 ' + halal + ' 人（这家有猪肉类菜）');
         out.safePct = Math.max(30, 100 - risks.length * 25);
+
+        /* —— 推荐理由到人：硬条件（过敏 / 饮食类型 / 不吃辣 / 预算上限 / 通勤上限）逐人核对 —— */
+        var hardBlocked = [], hardOkNames = [];
+        var candMeta = candMeta2(cand);
+        var vegOk = !!candMeta.veg;
+        roster.forEach(function (m) {
+            var blocks = [];
+            var eb = effBudget(m);
+            if (eb > 0 && cand.price > eb) blocks.push('预算上限 ¥' + eb + '，这家人均 ¥' + cand.price);
+            var lim = commuteLimitKm(m.commute);
+            if (km && lim > 0 && km > lim + 0.001) blocks.push('通勤上限 ' + commuteShort(m.commute).replace('内', '') + '，这家约 ' + fmtDist(km));
+            var av = m.avoid || [];
+            var spiceBad = false;
+            if (av.indexOf('不吃辣') > -1) spiceBad = cand.spice !== '辣度可调/有不辣';
+            else if (cand.spice === '微辣为主') spiceBad = m.spice === '不辣';
+            else if (cand.spice === '中辣重辣为主') spiceBad = !(m.spice === '中辣' || m.spice === '特辣' || m.spice === '都行');
+            if (spiceBad) blocks.push('吃不了「' + cand.spice + '」');
+            if (m.diet === '清真' && hasPork && !candMeta.halal) blocks.push('清真，这家有猪肉菜');
+            if (m.diet === '素食' && cand.cuisine !== '素食轻食' && cand.cuisine !== '甜品饮品' && !vegOk) blocks.push('素食，这家以荤菜 / 综合菜为主');
+            if ((m.allergy || []).indexOf('海鲜') > -1 && hasSeafood) blocks.push('海鲜过敏，店里有海鲜 / 鱼虾');
+            if (av.indexOf('不吃鸡鸭鹅') > -1 && hasPoultry) blocks.push('不吃鸡鸭鹅，招牌有' + meats.join('/'));
+            if (av.indexOf('不吃牛羊肉') > -1 && hasBeef) blocks.push('不吃牛羊肉，这家牛羊肉菜多');
+            if (av.indexOf('不吃猪肉') > -1 && hasPork) blocks.push('不吃猪肉，这家猪肉菜多');
+            if (av.indexOf('不吃海鲜') > -1 && hasSeafood) blocks.push('不吃海鲜，店里有海鲜 / 鱼虾');
+            if (av.indexOf('不吃生冷') > -1 && hasRaw) blocks.push('不吃生冷，店里有刺身 / 寿司');
+            if (av.indexOf('不吃内脏') > -1 && hasOrgan) blocks.push('不吃内脏，店里有毛肚 / 肥肠类');
+            if (av.indexOf('不吃菌菇') > -1 && hasMushroom) blocks.push('不吃菌菇，锅底 / 菜里有菌菇');
+            if (av.indexOf('不吃香菜') > -1 && hasCilantro) blocks.push('不吃香菜，火锅蘸料台有香菜');
+            if (blocks.length) hardBlocked.push({ name: m.name, text: blocks.slice(0, 2).join('；') + (blocks.length > 2 ? ' 等' : '') });
+            else hardOkNames.push(m.name);
+        });
+
+        /* —— 口味冲突时给出折中吃法，而不是简单平均分 —— */
+        var compromises = [];
+        var noSpicyCnt = roster.filter(function (m) { return (m.avoid || []).indexOf('不吃辣') > -1 || m.spice === '不辣' || m.spice === '微辣'; }).length;
+        var spicyLoverCnt = roster.filter(function (m) { return m.spice === '中辣' || m.spice === '特辣'; }).length;
+        if (noSpicyCnt && spicyLoverCnt) {
+            if (cand.spice === '辣度可调/有不辣') compromises.push('辣度冲突：' + noSpicyCnt + ' 人吃不了辣、' + spicyLoverCnt + ' 人想吃辣 → 这家辣度可调，点鸳鸯锅 / 分开辣度');
+            else compromises.push('辣度冲突：' + noSpicyCnt + ' 人吃不了辣、' + spicyLoverCnt + ' 人想吃辣，这家没有不辣选项，慎选');
+        }
+        var lightCnt = roster.filter(function (m) { return m.light === '清淡'; }).length;
+        var heavyCnt = roster.filter(function (m) { return m.light === '重口'; }).length;
+        if (lightCnt && heavyCnt) {
+            if (light === '适中') compromises.push('口味冲突：清淡 ' + lightCnt + ' 人、重口 ' + heavyCnt + ' 人 → 这家口味适中，点菜一半清淡一半重口');
+            else compromises.push('口味冲突：清淡 ' + lightCnt + ' 人、重口 ' + heavyCnt + ' 人，这家偏' + (light === '清淡友好' ? '清淡' : '重口'));
+        }
+        var budgetLow = roster.filter(function (m) { var eb = effBudget(m); return eb > 0 && cand.price > eb; }).length;
+        if (budgetLow && (cand.cuisine === '自助餐' || cand.cuisine === '火锅') && compromises.length < 3) compromises.push('预算不一致：' + budgetLow + ' 人预算紧 → 这顿少点饮料 / 按食量点，或换人均更低的');
+        if (!compromises.length && (cand.cuisine === '自助餐' || cand.cuisine === '融合菜')) {
+            var distinctCuisines = Object.keys(countBy([].concat.apply([], roster.map(function (m) { return m.cuisines || []; })))).length;
+            if (distinctCuisines >= 3) compromises.push('大家想吃的菜系比较分散 → ' + (cand.cuisine === '自助餐' ? '自助各取所需，谁都能吃到想吃的' : '融合菜能同时照顾几种口味'));
+        }
+        var vegPeople = roster.filter(function (m) { return m.diet === '素食'; });
+        if (vegPeople.length && vegOk && compromises.length < 3) compromises.push('有素食同学（' + vegPeople.slice(0, 3).map(function (m) { return m.name; }).join('、') + '）→ 这家有素食选项，点菜时单独点 1–2 道素菜 / 素面');
+        var halalPeople = roster.filter(function (m) { return m.diet === '清真'; });
+        if (halalPeople.length && candMeta.halal && compromises.length < 3) compromises.push('有清真饮食同学（' + halalPeople.slice(0, 3).map(function (m) { return m.name; }).join('、') + '）→ 这家标注清真，可放心');
+        out.hardOkNames = hardOkNames;
+        out.hardBlocked = hardBlocked;
+        out.compromises = compromises;
 
         out.total = Math.round(out.cuisinePct * 0.25 + out.budgetPct * 0.20 + out.spicePct * 0.20 + out.safePct * 0.15 + out.lightPct * 0.10 + out.dishPct * 0.10);
         if (out.total > 100) out.total = 100;
@@ -1338,7 +1881,6 @@
         }
 
         // 通勤范围：对照登记时选的「能接受的最远通勤」提醒（不改权重）
-        var km = parseDistKm(cand);
         if (km) {
             var farOnes = [];
             roster.forEach(function (m) {
@@ -1353,6 +1895,27 @@
             out.reasons.push('全员忌口：' + avKeys.slice(0, 4).map(function (k) { return k + '×' + avCnt[k]; }).join('、'));
         }
         return out;
+    }
+
+    /* 推荐理由到人：把冷冰冰的匹配度翻译成「谁满足、谁卡住、怎么折中」 */
+    function matchPeopleHTML(cand, sc, roster) {
+        var n = roster.length;
+        if (!n) return '';
+        var hardOk = sc.hardOkNames || [], blocked = sc.hardBlocked || [];
+        var h = '<div class="cand-people">';
+        if (!blocked.length) {
+            h += '<div class="cp-line ok">✅ <span><b>硬条件 ' + n + '/' + n + ' 通过</b>：' + (n <= 8 ? esc(hardOk.join('、')) : '全员') + ' 的预算上限 / 通勤上限 / 过敏 / 饮食类型 / 不吃辣都没冲突</span></div>';
+        } else {
+            h += '<div class="cp-line ok">✅ <span><b>硬条件通过 ' + hardOk.length + '/' + n + '</b>' + (hardOk.length ? '：' + esc(hardOk.slice(0, 8).join('、')) + (hardOk.length > 8 ? ' 等' : '') : '：暂时没有人完全无冲突') + '</span></div>';
+            h += '<div class="cp-line warn">🙋 <span><b>需要协调（' + blocked.length + ' 人）</b>：' + blocked.slice(0, 4).map(function (b) {
+                return '<b>' + esc(b.name) + '</b>（' + esc(b.text) + '）';
+            }).join('；') + (blocked.length > 4 ? ' 等 ' + blocked.length + ' 人' : '') + '</span></div>';
+        }
+        (sc.compromises || []).slice(0, 2).forEach(function (c) {
+            h += '<div class="cp-line tip">🤝 <span>' + esc(c) + '</span></div>';
+        });
+        h += '</div>';
+        return h;
     }
 
     var ACTIVITIES = [
@@ -1376,6 +1939,476 @@
         return list.map(function (a) {
             return '<div class="act"><span class="act-emoji">' + a.emoji + '</span><div><b>' + esc(a.name) + '</b><p>' + esc(a.tip) + '</p></div></div>';
         }).join('');
+    }
+
+    /* ================= 饭后二场安排 ================= */
+    var AFTER_PLAN_KEY = 'canju_after_v1';
+    var AFTER_IDEAS = [
+        { key: 'tea', icon: '🧋', name: '奶茶 / 甜品坐坐', tip: '找家奶茶、咖啡或甜品店坐下来聊聊天', cost: '¥12–25/人', min: 40, reg: [], cls: '安静' },
+        { key: 'walk', icon: '🚶', name: '散步消食', tip: '湖边、商场周边或校园外环走一圈', cost: '¥0', min: 40, reg: ['散步 / 逛街'], cls: '安静' },
+        { key: 'board', icon: '🎲', name: '桌游 / 台球', tip: 'UNO、狼人杀、你画我猜，小桌就能开局', cost: '¥20–45/人', min: 90, reg: ['桌游'], cls: '热闹' },
+        { key: 'ktv', icon: '🎤', name: 'KTV 唱歌', tip: '4–6 人小包，下午场 / 学生价更便宜', cost: '¥25–60/人', min: 120, reg: ['KTV'], cls: '热闹' },
+        { key: 'movie', icon: '🎬', name: '看电影', tip: '先查场次再买票，饭点后场次会少一些', cost: '¥35–60/人', min: 120, reg: ['看电影'], cls: '都行' },
+        { key: 'game', icon: '🎮', name: '电玩城 / 网吧开黑', tip: '商场电玩城抓娃娃，或附近网咖五连坐', cost: '¥15–40/人', min: 90, reg: ['打游戏 / 网吧'], cls: '热闹' },
+        { key: 'script', icon: '🕵️', name: '剧本杀 / 密室', tip: '人多更好玩，提前预约并问清时长', cost: '¥40–80/人', min: 150, reg: ['剧本杀'], cls: '热闹' },
+        { key: 'night', icon: '🍢', name: '逛夜市 / 夜宵', tip: '小吃街、烧烤或路边摊，边走边吃', cost: '¥20–40/人', min: 60, reg: [], cls: '热闹' },
+        { key: 'home', icon: '🛏️', name: '直接回宿舍', tip: '不硬凑二场，结伴回校早点休息', cost: '¥0', min: 0, reg: ['回宿舍躺平'], cls: '都行' }
+    ];
+    function afterIdeaByKey(k) {
+        for (var i = 0; i < AFTER_IDEAS.length; i++) if (AFTER_IDEAS[i].key === k) return AFTER_IDEAS[i];
+        return null;
+    }
+    function afterHubOf(cand) {
+        var s = ((cand && cand.name) || '') + ' ' + ((cand && cand.area) || '') + ' ' + ((cand && cand.note) || '');
+        if (/永和时光里/.test(s)) return { key: 'yhsgl', name: '永和时光里', mall: true, walk: '永和时光里周边 / 龙子湖外环' };
+        if (/太格茂/.test(s)) return { key: 'tgm', name: '太格茂', mall: true, walk: '太格茂外 / 龙子湖外环' };
+        if (/银泰|inPARK|金融岛/i.test(s)) return { key: 'intime', name: '银泰 inPARK', mall: true, walk: '金融岛湖边步道' };
+        if (/楷林|金水东路/.test(s)) return { key: 'klin', name: '楷林 IFC / 金水东路', mall: true, walk: '金水东路周边 / 地铁口商圈' };
+        if (/绿地新都会/.test(s)) return { key: 'greensun', name: '绿地新都会', mall: true, walk: '绿地新都会周边' };
+        if (/信息产业大厦|龙子湖地铁/.test(s)) return { key: 'lzh', name: '龙子湖地铁站 / 信息产业大厦', mall: false, walk: '龙子湖湖边步道 / 地铁口商圈' };
+        if (/博雅广场/.test(s)) return { key: 'boya', name: '正商博雅广场', mall: false, walk: '博雅广场周边 / 校门口' };
+        if (/木华广场/.test(s)) return { key: 'muhua', name: '木华广场', mall: false, walk: '木华广场周边 / 校门口' };
+        if (/毓苑|商业街|财大/.test(s)) return { key: 'caida', name: '财大毓苑商业街', mall: false, walk: '校园操场 / 毓苑商业街 / 龙子湖' };
+        return { key: 'near', name: '餐厅周边 / 校门口', mall: false, walk: '餐厅周边 / 校园散步' };
+    }
+    function afterPlaceIdea(idea, hub) {
+        switch (idea.key) {
+            case 'tea': return hub.mall ? hub.name + ' 里的奶茶 / 甜品店' : hub.name + ' 附近奶茶 / 甜品店';
+            case 'walk': return hub.walk;
+            case 'board': return hub.mall ? hub.name + ' 里的电玩 / 桌游区（或周边桌游吧、台球厅）' : hub.name + ' 周边桌游吧 / 台球厅';
+            case 'ktv': return hub.name + ' 周边 KTV（提前团购小包，先确认有没有位）';
+            case 'movie': return hub.name + ' 周边影院（先查场次再买票）';
+            case 'game': return hub.mall ? hub.name + ' 里的电玩城 / 网吧' : hub.name + ' 周边网吧 / 电玩城';
+            case 'script': return hub.name + ' 周边剧本杀 / 密室（提前预约）';
+            case 'night': return hub.name + ' 周边夜市 / 烧烤小吃';
+            case 'home': return '校门口 → 宿舍';
+            default: return hub.name + ' 周边';
+        }
+    }
+    function afterWishRank(roster) {
+        var cnt = countBy([].concat.apply([], roster.map(function (m) { return m.after || []; })));
+        return Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).map(function (k) { return { k: k, n: cnt[k] }; });
+    }
+    function afterWishCount(idea, roster) {
+        var n = 0;
+        roster.forEach(function (m) {
+            var af = m.after || [];
+            af.forEach(function (a) { if ((idea.reg || []).indexOf(a) > -1) n++; });
+        });
+        return n;
+    }
+    function loadAfterPlan() {
+        var def = { items: [], start: '19:30', backBy: '22:30', note: '' };
+        try {
+            var d = JSON.parse(localStorage.getItem(AFTER_PLAN_KEY) || 'null');
+            if (!d) return def;
+            var items = Array.isArray(d.items) ? d.items.filter(function (x) { return x && afterIdeaByKey(x.key); }).map(function (x) {
+                var idea = afterIdeaByKey(x.key);
+                return { key: x.key, name: idea.name, icon: idea.icon, min: idea.min, cost: idea.cost, place: String(x.place || '').slice(0, 40) };
+            }) : [];
+            return {
+                items: items,
+                start: /^\d{2}:\d{2}$/.test(d.start) ? d.start : def.start,
+                backBy: /^\d{2}:\d{2}$/.test(d.backBy) ? d.backBy : def.backBy,
+                note: String(d.note || '').slice(0, 40)
+            };
+        } catch (e) { return def; }
+    }
+    function saveAfterPlan(p) {
+        try { localStorage.setItem(AFTER_PLAN_KEY, JSON.stringify(p)); } catch (e) {}
+    }
+    function parseHM(s) {
+        var m = String(s || '').match(/^(\d{1,2}):(\d{2})$/);
+        if (!m) return -1;
+        return Math.max(0, Math.min(1439, Number(m[1]) * 60 + Number(m[2])));
+    }
+    function fmtHM(mins) {
+        var v = ((Math.round(mins) % 1440) + 1440) % 1440;
+        var h = Math.floor(v / 60), m = v % 60;
+        return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+    }
+    function afterTimeline(plan) {
+        var start = parseHM(plan.start);
+        if (start < 0) start = 19 * 60 + 30;
+        var cur = start, rows = [];
+        (plan.items || []).forEach(function (it) {
+            var idea = afterIdeaByKey(it.key);
+            var min = idea ? idea.min : Number(it.min) || 0;
+            rows.push({ key: it.key, icon: it.icon || (idea && idea.icon) || '•', name: it.name || (idea && idea.name) || it.key, place: it.place || '', min: min, cost: (idea && idea.cost) || it.cost || '', start: cur, end: cur + min });
+            cur += min;
+        });
+        var back = parseHM(plan.backBy);
+        if (back >= 0 && back < start) back += 1440;
+        return { start: start, rows: rows, end: cur, back: back, over: back >= 0 && cur > back };
+    }
+    function afterTimelineHTML(plan) {
+        if (!plan.items || !plan.items.length) return '<div class="after-status info">还没有加入二场项目：点上面的点子加入安排；不想二场就选「直接回宿舍」。</div>';
+        var tl = afterTimeline(plan);
+        var h = '<div class="after-timeline">';
+        tl.rows.forEach(function (r) {
+            var t = r.min > 0 ? fmtHM(r.start) + '–' + fmtHM(r.end) : fmtHM(r.start);
+            h += '<div><span class="atl-time">' + t + '</span>' + esc(r.icon) + ' ' + esc(r.name) + (r.place ? ' <span class="atl-meta">· ' + esc(r.place) + '</span>' : '') + (r.cost ? ' <span class="atl-meta">（约 ' + esc(r.cost) + '）</span>' : '') + '</div>';
+        });
+        h += '</div>';
+        if (tl.back >= 0) {
+            if (tl.over) {
+                h += '<div class="after-status warn">⚠ 按这些项目预计 ' + fmtHM(tl.end) + ' 才结束，比最晚回宿舍 ' + fmtHM(tl.back) + ' 晚 ' + (tl.end - tl.back) + ' 分钟：删一项、把开始时间提前，或把最晚回宿舍调晚。</div>';
+            } else {
+                var buf = tl.back - tl.end;
+                h += '<div class="after-status ok">✅ 预计 ' + fmtHM(tl.end) + ' 结束，离最晚回宿舍 ' + fmtHM(tl.back) + ' 还有 ' + buf + ' 分钟余量' + (buf < 10 ? '，有点紧，注意别拖堂。' : '。') + '</div>';
+            }
+        }
+        return h;
+    }
+    function afterPlannerHTML() {
+        var ev = loadEvent(), roster = loadRoster(), d = loadDecided(), cand = candFromDecided(d), plan = loadAfterPlan();
+        var h = '<div class="card" id="after-planner"><h3 class="sec-title">⑤ 饭后二场安排</h3>';
+        if (!cand) {
+            h += '<p class="muted-p">先在「选店助手」拍板定下餐厅，这里会按餐厅位置给周边二场点子，并把饭后安排排成时间线。</p>' +
+                '<div class="host-actions"><a class="btn btn-ghost btn-sm" href="#/pick">🎯 去选店助手拍板 →</a></div></div>';
+            return h;
+        }
+        var hub = afterHubOf(cand);
+        var wish = afterWishRank(roster);
+        h += '<div class="after-top-hint"><div><b>🍽️ 已拍板：' + esc(cand.name) + '</b><br><span class="muted-p">位置：' + esc(cand.area || hub.name) + ' · 按「' + esc(hub.name) + '」周边给点子（地点可手动改成你们常去的店）</span></div><a class="btn btn-ghost btn-sm" href="#/pick">换一家</a></div>';
+        if (wish.length) {
+            h += '<div class="after-wish-row"><span>全员饭后呼声：</span>' + wish.slice(0, 6).map(function (x) { return '<span class="after-wish">' + esc(x.k) + ' ×' + x.n + '</span>'; }).join('') + '</div>';
+        } else {
+            h += '<p class="muted-p">大家登记时还没填饭后安排，下面直接按商圈给点子。</p>';
+        }
+        var ideas = AFTER_IDEAS.slice().sort(function (a, b) { return afterWishCount(b, roster) - afterWishCount(a, roster); });
+        var chosen = {};
+        plan.items.forEach(function (it) { chosen[it.key] = 1; });
+        h += '<div class="after-idea-grid">' + ideas.map(function (it) {
+            var wn = afterWishCount(it, roster);
+            return '<button type="button" class="after-idea' + (chosen[it.key] ? ' on' : '') + '" data-after-toggle="' + esc(it.key) + '">' +
+                '<div class="ai-top"><span>' + it.icon + '</span><span>' + esc(it.name) + (wn ? ' ×' + wn : '') + '</span></div>' +
+                '<span class="ai-tip">' + esc(it.tip) + '</span>' +
+                '<span class="ai-meta">' + esc(it.cost) + (it.min ? ' · 约 ' + it.min + ' 分钟' : '') + '</span>' +
+                '</button>';
+        }).join('') + '</div>';
+        h += '<div class="after-plan-box">';
+        if (!plan.items.length) {
+            h += '<p class="muted-p">点上面的点子加入安排（可多选，按点选顺序排时间线）；上面没写具体店名时，可以加入后手动改。</p>';
+        } else {
+            h += '<div class="after-items">' + plan.items.map(function (it) {
+                return '<div class="after-item"><div class="after-item-head"><span>' + esc(it.icon) + '</span><span>' + esc(it.name) + '</span><button type="button" data-after-remove="' + esc(it.key) + '">移除</button></div>' +
+                    '<input data-after-place="' + esc(it.key) + '" maxlength="40" autocomplete="off" placeholder="写到具体店名 / 地点，比如：XXX 奶茶店" value="' + esc(it.place) + '"></div>';
+            }).join('') + '</div>';
+        }
+        h += '<div class="after-time-row" style="margin-top:12px"><div><label>二场开始时间</label><input type="time" id="after-start" step="300" value="' + esc(plan.start) + '"></div><div><label>最晚回宿舍时间</label><input type="time" id="after-back" step="300" value="' + esc(plan.backBy) + '"></div></div>' +
+            '<input class="input after-note-input" id="after-note" maxlength="40" autocomplete="off" placeholder="备注：谁负责订位 / 集合点（选填）" value="' + esc(plan.note) + '">' +
+            '<div id="after-timeline-box">' + afterTimelineHTML(plan) + '</div>' +
+            '<div class="host-actions"><button type="button" class="btn btn-primary btn-sm" id="btn-copy-after">📋 复制二场安排</button><button type="button" class="btn btn-ghost btn-sm" data-open-card="1">🎉 生成拍板结果卡</button></div>' +
+            '</div></div>';
+        return h;
+    }
+    function afterPlanText() {
+        var ev = loadEvent(), roster = loadRoster(), d = loadDecided(), cand = candFromDecided(d), plan = loadAfterPlan();
+        var tl = afterTimeline(plan);
+        var lines = ['🍻【' + ev.title + ' · 饭后二场安排】'];
+        if (cand) lines.push('🍽️ 先吃：' + cand.name + (cand.price ? '（人均 ¥' + cand.price + '）' : '') + (cand.area ? ' · ' + cand.area : ''));
+        var wish = afterWishRank(roster).slice(0, 4);
+        if (wish.length) lines.push('🙋 饭后呼声：' + wish.map(function (x) { return x.k + ' ×' + x.n; }).join('、'));
+        if (!tl.rows.length) lines.push('（还没排二场项目）');
+        tl.rows.forEach(function (r) {
+            lines.push('⏰ ' + (r.min > 0 ? fmtHM(r.start) + '–' + fmtHM(r.end) : fmtHM(r.start)) + ' ' + r.icon + ' ' + r.name + (r.place ? '｜' + r.place : '') + (r.cost ? '（约 ' + r.cost + '）' : ''));
+        });
+        if (tl.back >= 0) lines.push('🛏️ 最晚 ' + plan.backBy + ' 回宿舍' + (tl.over ? '（注意：按当前项目会超时）' : ''));
+        if (plan.note) lines.push('📝 ' + plan.note);
+        lines.push('—— 由聚餐小助手生成');
+        return lines.join('\n');
+    }
+
+    /* ================= 拍板结果卡（Canvas 长图 + 文字版） ================= */
+    function candFromDecided(d) {
+        if (!d) return null;
+        var cands = loadCands();
+        for (var i = 0; i < cands.length; i++) if (cands[i].id === d.id) return cands[i];
+        for (var j = 0; j < cands.length; j++) if (cands[j].name === d.name) return cands[j];
+        if (d.name) {
+            return { id: d.id || '', name: d.name, cuisine: d.cuisine || '', price: d.price || 0, area: d.area || '', note: d.note || '', distKm: d.distKm || 0 };
+        }
+        return null;
+    }
+    function buildCardData() {
+        var ev = loadEvent(), roster = loadRoster(), d = loadDecided(), cand = candFromDecided(d), plan = loadAfterPlan();
+        var mustOwners = {};
+        roster.forEach(function (m) { (m.must || []).forEach(function (x) { (mustOwners[x] = mustOwners[x] || []).push(m.name); }); });
+        var must = Object.keys(mustOwners).sort(function (a, b) { return mustOwners[b].length - mustOwners[a].length; }).slice(0, 5).map(function (k) { return { name: k, count: mustOwners[k].length, owners: mustOwners[k] }; });
+
+        var alMap = {}, dietList = [], avMap = {};
+        roster.forEach(function (m) {
+            (m.allergy || []).forEach(function (a) { (alMap[a] = alMap[a] || []).push(m.name); });
+            if (m.diet && m.diet !== '无特殊要求') dietList.push(m.name + '（' + m.diet + '）');
+            (m.avoid || []).forEach(function (a) { (avMap[a] = avMap[a] || []).push(m.name); });
+        });
+        var notices = [];
+        Object.keys(alMap).forEach(function (a) { notices.push({ cls: 'danger', text: '⚠ 过敏：' + a + '（' + alMap[a].join('、') + '）' }); });
+        if (dietList.length) notices.push({ cls: 'plain', text: '饮食类型：' + dietList.join('、') });
+        var avKeys = Object.keys(avMap).sort(function (a, b) { return avMap[b].length - avMap[a].length; });
+        if (avKeys.length) notices.push({ cls: 'plain', text: '忌口：' + avKeys.slice(0, 8).map(function (k) { return k + (avMap[k].length > 1 ? '×' + avMap[k].length : ''); }).join('、') });
+        if (!notices.length) notices.push({ cls: 'plain', text: '目前没有人登记忌口 / 过敏 / 饮食类型' });
+
+        var km = cand ? parseDistKm(cand) : 0;
+        var ce = km ? commuteEstimate(km, roster.length || 1) : null;
+        var commuteParts = [];
+        if (ce) {
+            if (km <= COMMUTE.walkMaxKm) commuteParts.push('步行 ' + ce.walk.min + ' 分钟');
+            if (km <= COMMUTE.bikeMaxKm) commuteParts.push('单车 ' + ce.bike.min + ' 分钟');
+            commuteParts.push('地铁约 ' + ce.metro.min + ' 分钟（¥' + ce.metro.fare + '）');
+            commuteParts.push('打车约 ' + ce.taxi.min + ' 分钟（约 ¥' + Math.round(ce.taxi.fare) + '）');
+        }
+        var commuteLine = ce ? ('距郑东校区约 ' + fmtDist(km) + ' · ' + commuteParts.join(' / ')) : (cand && cand.area ? cand.area : '');
+
+        var tl = afterTimeline(plan);
+        var afterLines = tl.rows.map(function (r) {
+            return { time: r.min > 0 ? fmtHM(r.start) + '–' + fmtHM(r.end) : fmtHM(r.start), text: r.icon + ' ' + r.name + (r.place ? '｜' + r.place : ''), cost: r.cost || '' };
+        });
+        var afterWarn = tl.over ? ('按当前安排预计 ' + fmtHM(tl.end) + ' 结束，超过最晚 ' + plan.backBy + ' 回宿舍') : '';
+
+        return {
+            title: ev.title || '周末聚餐', host: ev.host || '',
+            timeText: ev.timeText || '时间待定', meetText: ev.meetText || '餐厅门口集合',
+            canjuName: ev.title || '聚餐', cand: cand, price: cand ? cand.price : 0,
+            cuisine: cand ? cand.cuisine : '', area: cand ? cand.area : '',
+            commune: commuteLine, must: must, notices: notices,
+            afterLines: afterLines, afterWarn: afterWarn, afterBack: plan.backBy || '', afterCount: tl.rows.length,
+            note: ev.cardNote || '', dateStr: new Date().toLocaleDateString('zh-CN')
+        };
+    }
+    function cardText() {
+        var d = buildCardData(), L = [];
+        L.push('🍽️【' + d.title + ' · 聚餐安排卡】');
+        L.push('⏰ 时间：' + d.timeText);
+        L.push('📍 集合：' + d.meetText);
+        if (d.host) L.push('👤 组织者：' + d.host);
+        L.push('');
+        if (d.cand) {
+            L.push('🍴 已拍板：' + d.cand.name);
+            L.push('   ' + (d.cuisine ? d.cuisine + ' · ' : '') + '人均 ¥' + d.price + (d.area ? ' · ' + d.area : ''));
+            if (d.commune) L.push('🚏 ' + d.commune);
+        } else {
+            L.push('🍴 餐厅：还没拍板');
+        }
+        if (d.must.length) L.push('⭐ 必点菜：' + d.must.map(function (x) { return x.name + (x.count > 1 ? '×' + x.count : ''); }).join('、'));
+        if (d.notices.length) {
+            L.push('🚫 忌口桌签：');
+            d.notices.forEach(function (x) { L.push('   · ' + x.text); });
+        }
+        if (d.afterCount) {
+            L.push('🍻 饭后二场：');
+            d.afterLines.forEach(function (x) { L.push('   ⏰ ' + x.time + ' ' + x.text + (x.cost ? '（约 ' + x.cost + '）' : '')); });
+            if (d.afterWarn) L.push('   ⚠ ' + d.afterWarn);
+            L.push('   🛏️ 最晚 ' + d.afterBack + ' 回宿舍');
+        } else {
+            L.push('🍻 饭后二场：还没安排，吃完自由活动');
+        }
+        if (d.note) L.push('📝 备注：' + d.note);
+        L.push('');
+        L.push('—— 聚餐小助手 · 长按或截图保存');
+        return L.join('\n');
+    }
+    function roundRectPath(ctx, x, y, w, h, r) {
+        r = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+    }
+    function wrapTextLines(ctx, text, maxWidth) {
+        var out = [];
+        String(text == null ? '' : text).split('\n').forEach(function (par) {
+            var chars = Array.from(par), line = '';
+            for (var i = 0; i < chars.length; i++) {
+                var test = line + chars[i];
+                if (ctx.measureText(test).width > maxWidth && line) { out.push(line); line = chars[i]; }
+                else line = test;
+            }
+            out.push(line);
+        });
+        return out;
+    }
+    function drawCardCanvas() {
+        var d = buildCardData();
+        if (!d.cand) return null;
+        var W = 1080, HMAX = 3200;
+        var tmp = document.createElement('canvas'); tmp.width = W; tmp.height = HMAX;
+        var ctx = tmp.getContext('2d');
+        var fontBase = '"Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+        function setFont(size, weight, target) { (target || ctx).font = (weight || 500) + ' ' + size + 'px ' + fontBase; }
+        function drawWrapped(text, x, y, maxW, size, weight, color, lh) {
+            setFont(size, weight); ctx.fillStyle = color; ctx.textBaseline = 'top';
+            var lines = wrapTextLines(ctx, text, maxW);
+            for (var i = 0; i < lines.length; i++) ctx.fillText(lines[i], x, y + i * lh);
+            return y + lines.length * lh;
+        }
+
+        // —— 头部（在最终 canvas 上画，这里先算好标题行数）
+        var titleLines = (function () { setFont(64, 900); return wrapTextLines(ctx, d.title, 920); })();
+        var subText = '⏰ ' + d.timeText + '   📍 ' + d.meetText;
+        var subLines = (function () { setFont(30, 500); return wrapTextLines(ctx, subText, 920); })();
+        var heroH = 128 + titleLines.length * 78 + subLines.length * 44 + 70;
+        var cardY = heroH - 46, padX = 104, innerW = W - padX * 2, y = cardY + 56;
+
+        // —— 已拍板餐厅
+        setFont(30, 800); ctx.fillStyle = '#C25A1E'; ctx.textBaseline = 'top';
+        ctx.fillText('🍴 已拍板餐厅', padX, y); y += 46;
+        y = drawWrapped(d.cand.name, padX, y, innerW, 52, 900, '#2B211A', 64) + 6;
+        var meta = (d.cuisine ? d.cuisine + ' · ' : '') + '人均 ¥' + d.price + (d.area ? ' · ' + d.area : '');
+        y = drawWrapped(meta, padX, y, innerW, 30, 500, '#7A6858', 42) + 2;
+        if (d.commune) y = drawWrapped('🚏 ' + d.commune, padX, y, innerW, 27, 500, '#7A6858', 38) + 4;
+        y += 16;
+
+        function divider() {
+            ctx.strokeStyle = '#F1E2D3'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
+            ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(W - padX, y); ctx.stroke(); ctx.setLineDash([]);
+            y += 28;
+        }
+        function sectionTitle(t) {
+            setFont(32, 800); ctx.fillStyle = '#4E4035'; ctx.textBaseline = 'top';
+            ctx.fillText(t, padX, y); y += 48;
+        }
+        divider();
+
+        // —— 时间 / 集合 / 组织者
+        sectionTitle('⏰ 时间 · 集合');
+        y = drawWrapped('时间：' + d.timeText, padX, y, innerW, 30, 700, '#2B211A', 42) + 4;
+        y = drawWrapped('集合：' + d.meetText, padX, y, innerW, 30, 700, '#2B211A', 42) + 4;
+        if (d.host) y = drawWrapped('组织者：' + d.host, padX, y, innerW, 28, 500, '#7A6858', 40);
+        y += 18; divider();
+
+        // —— 必点菜
+        sectionTitle('⭐ 必点菜（全员意愿）');
+        if (d.must.length) {
+            var chipX = padX, chipH = 54, gap = 12;
+            d.must.forEach(function (m) {
+                var label = '⭐ ' + m.name + (m.count > 1 ? ' ×' + m.count : '');
+                setFont(28, 700);
+                var cw = Math.min(innerW, ctx.measureText(label).width + 40);
+                if (chipX + cw > W - padX) { chipX = padX; y += chipH + 10; }
+                roundRectPath(ctx, chipX, y, cw, chipH, 27); ctx.fillStyle = '#FFF3D6'; ctx.fill();
+                ctx.fillStyle = '#8A4B12'; ctx.textBaseline = 'middle'; ctx.fillText(label, chipX + 20, y + chipH / 2 + 1);
+                chipX += cw + gap;
+            });
+            y += chipH + 16;
+            var mustOwnersTxt = d.must.map(function (m) { return m.name + '：' + m.owners.join('、'); }).join('；');
+            y = drawWrapped('点菜优先满足：' + mustOwnersTxt, padX, y, innerW, 24, 500, '#97877A', 34) + 8;
+        } else {
+            y = drawWrapped('还没有人标 ⭐ 必吃菜，可以按大家点的菜自由发挥。', padX, y, innerW, 28, 500, '#97877A', 40) + 10;
+        }
+        divider();
+
+        // —— 忌口桌签
+        sectionTitle('🚫 忌口桌签（点菜前给服务员看一眼）');
+        d.notices.forEach(function (n) {
+            y = drawWrapped(n.text, padX, y, innerW, 28, n.cls === 'danger' ? 800 : 500, n.cls === 'danger' ? '#C0392B' : '#4E4035', 40) + 4;
+        });
+        y += 18; divider();
+
+        // —— 饭后二场
+        sectionTitle('🍻 饭后二场');
+        if (d.afterCount) {
+            d.afterLines.forEach(function (a) {
+                setFont(28, 700); ctx.fillStyle = '#B4530F'; ctx.textBaseline = 'top';
+                ctx.fillText('⏰ ' + a.time, padX, y);
+                y = drawWrapped(a.text + (a.cost ? '（约 ' + a.cost + '）' : ''), padX + 208, y, innerW - 208, 28, 600, '#2B211A', 40) + 6;
+            });
+            if (d.afterWarn) y = drawWrapped('⚠ ' + d.afterWarn, padX, y, innerW, 26, 700, '#C0392B', 36) + 6;
+            if (d.afterBack) y = drawWrapped('🛏️ 最晚 ' + d.afterBack + ' 回宿舍', padX, y, innerW, 27, 600, '#5B6B4A', 38) + 6;
+        } else {
+            y = drawWrapped('还没排二场，吃完饭可以现场再定或直接回宿舍。', padX, y, innerW, 28, 500, '#97877A', 40) + 10;
+        }
+
+        // —— 备注
+        if (d.note) {
+            y += 10; divider(); sectionTitle('📝 备注');
+            y = drawWrapped(d.note, padX, y, innerW, 28, 600, '#2B211A', 40) + 8;
+        }
+
+        // —— 页脚
+        y += 22; divider();
+        y = drawWrapped('由「聚餐小助手」生成 · ' + d.dateStr + ' · 信息以到店当日为准', padX, y, innerW, 24, 500, '#A39283', 34) + 4;
+        y = drawWrapped('yumowang.github.io/jucan-helper', padX, y, innerW, 22, 500, '#C0B0A2', 30) + 40;
+
+        var H = Math.max(1100, Math.min(HMAX, Math.round(y + 48)));
+        var out = document.createElement('canvas'); out.width = W; out.height = H;
+        var c = out.getContext('2d');
+
+        // 背景
+        c.fillStyle = '#FFF8F0'; c.fillRect(0, 0, W, H);
+        var grad = c.createLinearGradient(0, 0, W, heroH);
+        grad.addColorStop(0, '#FF8447'); grad.addColorStop(0.55, '#FF6426'); grad.addColorStop(1, '#F04E14');
+        c.fillStyle = grad; c.fillRect(0, 0, W, heroH);
+        c.beginPath(); c.arc(W - 70, 36, 210, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.10)'; c.fill();
+        c.beginPath(); c.arc(W - 200, heroH - 20, 130, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.07)'; c.fill();
+
+        // 顶部标签
+        setFont(28, 700, c);
+        var tag = '🍽️ 聚餐安排卡';
+        var tagW = c.measureText(tag).width + 44;
+        roundRectPath(c, 64, 56, tagW, 54, 27); c.fillStyle = 'rgba(255,255,255,.22)'; c.fill();
+        c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.fillText(tag, 86, 84);
+
+        // 标题
+        setFont(64, 900, c); c.fillStyle = '#fff'; c.textBaseline = 'top';
+        var ty = 128;
+        titleLines.forEach(function (line) { c.fillText(line, 64, ty); ty += 78; });
+        setFont(30, 500, c); c.fillStyle = 'rgba(255,255,255,.94)'; c.textBaseline = 'top';
+        subLines.forEach(function (line, i) { c.fillText(line, 64, ty + 2 + i * 44); });
+
+        // 白色主卡片
+        c.save();
+        c.shadowColor = 'rgba(150,80,30,.16)'; c.shadowBlur = 36; c.shadowOffsetY = 14;
+        roundRectPath(c, 48, cardY, W - 96, H - cardY - 44, 38); c.fillStyle = '#FFFFFF'; c.fill();
+        c.restore();
+
+        // 把内容叠上去
+        c.drawImage(tmp, 0, 0, W, H, 0, 0, W, H);
+        return out;
+    }
+    function closeCardModal() {
+        var ex = document.getElementById('card-modal');
+        if (ex) ex.remove();
+        document.documentElement.style.overflow = '';
+    }
+    function openCardModal() {
+        if (!loadDecided()) { toast('先到「选店助手」拍板定一家，再生成结果卡'); return; }
+        var canvas = null;
+        try { canvas = drawCardCanvas(); } catch (e) { canvas = null; }
+        closeCardModal();
+        var wrap = document.createElement('div');
+        wrap.id = 'card-modal'; wrap.className = 'modal-backdrop';
+        wrap.innerHTML = '<div class="card-modal" role="dialog" aria-modal="true" aria-label="聚餐安排卡">' +
+            '<div class="card-modal-head"><b>🎉 拍板结果卡</b><button type="button" class="card-modal-close" aria-label="关闭">×</button></div>' +
+            '<div class="card-modal-body"></div>' +
+            (canvas ? '' : '<p class="muted-p" style="padding:12px 2px">图片生成失败，可以先用下面的「复制文字版」发群里。</p>') +
+            '<div class="card-modal-actions">' +
+            (canvas ? '<button type="button" class="btn btn-primary btn-sm" id="btn-card-download">⬇️ 下载图片</button>' : '') +
+            '<button type="button" class="btn btn-ghost btn-sm" id="btn-card-copy">📋 复制文字版</button>' +
+            '<p class="qr-tip" style="grid-column:1/-1;margin:2px 0 0">手机端点下载没反应时，长按上方图片保存到相册；发群前可以再核对一下时间地点。</p>' +
+            '</div></div>';
+        document.body.appendChild(wrap);
+        document.documentElement.style.overflow = 'hidden';
+        if (canvas) wrap.querySelector('.card-modal-body').appendChild(canvas);
+        wrap.addEventListener('click', function (e) { if (e.target === wrap) closeCardModal(); });
+        wrap.querySelector('.card-modal-close').addEventListener('click', closeCardModal);
+        var dl = document.getElementById('btn-card-download');
+        if (dl) dl.addEventListener('click', function () {
+            try {
+                var a = document.createElement('a');
+                a.href = canvas.toDataURL('image/png');
+                a.download = '聚餐安排卡-' + (loadEvent().title || '聚餐').replace(/[\\/:*?"<>|]/g, '') + '.png';
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                toast('图片已生成，也可以长按图片保存');
+            } catch (err) { toast('下载失败，请长按图片保存'); }
+        });
+        document.getElementById('btn-card-copy').addEventListener('click', function () {
+            copyText(cardText(), '已复制文字版，发群里就行');
+        });
     }
 
     /* ================= 提示 & 复制 ================= */
@@ -1415,16 +2448,29 @@
 
         if (hash.indexOf('#add=') === 0) {
             var raw = hash.slice(5);
-            var m = null;
-            try { m = decCode(decodeURIComponent(raw)); } catch (e) { m = decCode(raw); }
-            if (m) {
-                var res = upsertMember(m);
-                pendingToast = (res.updated ? '已更新：' : '已加入汇总：') + m.name;
-            } else {
-                pendingToast = '登记码无法识别，请让同学重新复制';
-            }
+            try { raw = decodeURIComponent(raw); } catch (e) {}
             try { history.replaceState(null, '', '#/host'); } catch (e) { location.hash = '#/host'; }
             hash = '#/host';
+            if (/^FJ3\./.test(raw)) {
+                // FJ3 是压缩回执码：异步解压后再加入汇总
+                pendingToast = '正在解析登记链接…';
+                decodeAnyReceipt(raw).then(function (m3) {
+                    if (m3) {
+                        var res3 = upsertMember(m3);
+                        pendingToast = (res3.updated ? '已更新：' : '已加入汇总：') + m3.name;
+                    } else pendingToast = '登记码无法识别，请让同学重新复制';
+                    if ((location.hash || '#/host').indexOf('#/host') === 0) render();
+                });
+            } else {
+                var m = null;
+                try { m = decCode(raw); } catch (e) { m = null; }
+                if (m) {
+                    var res = upsertMember(m);
+                    pendingToast = (res.updated ? '已更新：' : '已加入汇总：') + m.name;
+                } else {
+                    pendingToast = '登记码无法识别，请让同学重新复制';
+                }
+            }
         }
 
         var path = hash.replace(/^#\/?/, '') || 'home';
@@ -1452,6 +2498,7 @@
             var on = t.getAttribute('data-tab') === path || (t.getAttribute('data-tab') === 'register' && path === 'done');
             t.classList.toggle('active', on);
         });
+        syncPwaUI();
         window.scrollTo(0, 0);
 
         if (pendingToast) { toast(pendingToast); pendingToast = ''; }
@@ -1501,6 +2548,10 @@
             '    <div class="ac-text"><b>选店助手 · 辅助挑选</b><span>候选餐厅按全员口味打分，帮你拍板</span></div>' +
             '    <span class="ac-arrow">›</span>' +
             '  </a>' +
+            '  </div>' +
+            '  <div class="install-row">' +
+            '    <button type="button" class="btn btn-ghost btn-sm" id="btn-install-app">📲 安装到桌面 / 主屏</button>' +
+            '    <span class="pwa-state" id="pwa-state">可离线打开 · 像 App 一样从桌面启动</span>' +
             '  </div>' +
             '  <div class="card" style="margin-top:14px">' +
             '    <h3 class="sec-title">四步搞定</h3>' +
@@ -2013,6 +3064,7 @@
             '      <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-code">📋 只要登记码</button>' +
             '    </div>' +
             '    <div class="code-preview" id="code-preview">' + esc(codeShort) + '</div>' +
+            '    <p class="qr-tip" id="code-preview-note" style="margin-top:6px">正在压缩短回执码…（FJ1 / FJ3 主控台都能识别）</p>' +
             '  </div>' +
             '  <div class="btn-row">' +
             '    <a class="btn btn-ghost btn-block" href="#/host">🖥️ 打开主控台看全员汇总</a>' +
@@ -2045,6 +3097,24 @@
             regStep = 0;
             location.hash = '#/register';
         });
+
+        // 异步换成压缩短码（FJ3）；不支持压缩的浏览器保持 FJ1
+        encodeReceiptShort(m).then(function (sc) {
+            if (!sc) return;
+            var pv = document.getElementById('code-preview');
+            if (!pv || !pv.isConnected) return;
+            if (sc !== code) {
+                code = sc;
+                receipt = '【聚餐小助手·回执】' + m.name + '：' + code;
+                codeShort = code.length > 52 ? code.slice(0, 52) + '…' : code;
+                pv.textContent = codeShort;
+                var nt = document.getElementById('code-preview-note');
+                if (nt) nt.textContent = '已压成短回执码 FJ3（' + code.length + ' 字符，群里更不容易被截断）；主控台 FJ1 / FJ3 都能导入。';
+            } else {
+                var nt2 = document.getElementById('code-preview-note');
+                if (nt2) nt2.textContent = '当前浏览器不支持压缩，已用 FJ1 标准回执码；主控台可直接识别。';
+            }
+        }).catch(function () {});
     }
 
     /* ================= 汇总 ================= */
@@ -2272,14 +3342,40 @@
 
             /* 局名 */
             '<div class="card">' +
-            '<h3 class="sec-title">这次聚会的局名</h3>' +
+            '<h3 class="sec-title">这次聚会的局名 / 时间地点</h3>' +
             '<div class="host-title-row">' +
             '<input class="input" id="host-event-title" maxlength="20" autocomplete="off" placeholder="比如：周五宿舍聚餐" value="' + esc(ev.title) + '">' +
             '<input class="input" id="host-event-host" maxlength="10" autocomplete="off" placeholder="组织者称呼（选填）" value="' + esc(ev.host) + '">' +
             '<button type="button" class="btn btn-ghost btn-sm" id="btn-save-event">保存局名</button>' +
             '</div>' +
-            '<p class="host-note">局名和组织者称呼会写进邀请文案 / 邀请链接里，改完点「保存局名」。</p>' +
+            '<div class="host-title-row" style="margin-top:10px">' +
+            '<input class="input" id="host-event-time" maxlength="24" autocomplete="off" placeholder="聚餐时间（选填）：周五 18:30" value="' + esc(ev.timeText) + '">' +
+            '<input class="input" id="host-event-meet" maxlength="28" autocomplete="off" placeholder="集合地点（选填）：校门口 / 餐厅门口" value="' + esc(ev.meetText) + '">' +
             '</div>' +
+            '<div style="margin-top:10px"><input class="input" id="host-event-note" maxlength="60" autocomplete="off" placeholder="结果卡备注（选填）：比如 AA、迟到说一声、带伞" value="' + esc(ev.cardNote) + '"></div>' +
+            '<p class="host-note">局名、组织者称呼、时间地点会写进邀请文案 / 邀请链接 / 结果卡；改完点「保存局名」。</p>' +
+            '</div>' +
+
+            /* 多局管理 */
+            (function () {
+                var sessions = loadSessions();
+                var h = '<div class="card">' +
+                    '<h3 class="sec-title">🗂️ 多局管理</h3>' +
+                    '<p class="muted-p">当前：<b>' + esc(ev.title) + '</b> · 已登记 ' + roster.length + ' 人。换局前会自动把当前这一局存进历史（最多留最近 10 局），随时能恢复。</p>' +
+                    '<div class="host-actions"><button type="button" class="btn btn-primary btn-sm" id="btn-new-round">🆕 开启新一局</button><button type="button" class="btn btn-ghost btn-sm" id="btn-archive-round">📦 把当前局存为历史</button></div>' +
+                    (sessions.length
+                        ? '<div class="session-list">' + sessions.map(function (s) {
+                            var cnt = (s.roster || []).length;
+                            var dd = s.decided;
+                            return '<div class="session-row"><div class="session-main"><b>' + esc(s.title || '未命名聚餐') + '</b>' +
+                                '<span>' + cnt + ' 人登记 · ' + (dd && dd.name ? '已拍板 ' + esc(dd.name) : '还没拍板') + ' · ' + fmtSessionDate(s.updatedAt) + '</span></div>' +
+                                '<div class="session-btns"><button type="button" class="btn btn-ghost btn-sm" data-restore-session="' + esc(s.id) + '">恢复</button>' +
+                                '<button type="button" class="btn btn-ghost btn-sm" data-del-session="' + esc(s.id) + '">删除</button></div></div>';
+                        }).join('') + '</div>'
+                        : '<p class="muted-p" style="margin-top:10px">还没有历史局：点「开启新一局」时会自动把这一局存进来；也可以先点「把当前局存为历史」。</p>') +
+                    '</div>';
+                return h;
+            })() +
 
             /* ① 发邀请 */
             '<div class="card">' +
@@ -2290,14 +3386,15 @@
             '<button type="button" class="btn btn-primary btn-sm" id="btn-copy-invite">📋 复制邀请文案（含链接）</button>' +
             '<button type="button" class="btn btn-ghost btn-sm" id="btn-copy-invlink">🔗 只复制邀请链接</button>' +
             '</div>' +
+            '<details class="qr-box" id="invite-qr-details"><summary>📱 邀请二维码（扫码直接登记）</summary><div id="invite-qr" class="invite-qr"></div></details>' +
             '<p class="host-note">说明：这是纯本地网页、没有服务器，同学填完不会自动出现在这里——需要他们把「回执」发回群里，你在第 ② 步整段粘贴回收。</p>' +
             '</div>' +
 
             /* ② 回收登记 */
             '<div class="card">' +
             '<h3 class="sec-title">② 回收登记回执（一次导入多人）</h3>' +
-            '<p class="muted-p">把群里同学发回来的回执 / 登记链接 / FJ1. 登记码整段粘贴进来，一人一行、混着聊天记录都行，点一下自动识别所有人并按名字去重（同名会更新）。</p>' +
-            '<textarea class="input import-area" id="import-area" rows="4" placeholder="在这里粘贴群里的回执 / 登记链接 / FJ1. 登记码…"></textarea>' +
+            '<p class="muted-p">把群里同学发回来的回执整段粘贴进来：一人一行、多人混着聊天记录、被微信换行拆开、FJ1 / FJ3 码混着来都能识别，按名字去重（同名后一条更新前一条）。</p>' +
+            '<textarea class="input import-area" id="import-area" rows="4" placeholder="在这里粘贴群里的回执 / 登记链接 / FJ1. / FJ3. 登记码…"></textarea>' +
             '<button type="button" class="btn btn-primary btn-block" id="btn-import">📥 一键导入全部回执</button>' +
             (function () {
                 if (!lastImport) return '';
@@ -2335,7 +3432,8 @@
             (function () {
                 var h = '<div class="card"><h3 class="sec-title">④ 选店进度</h3>';
                 if (decided) {
-                    h += '<div class="host-goal"><div><b>✅ 本局已拍板：' + esc(decided.name) + '</b><span>' + (decided.price ? '人均 ¥' + decided.price + ' · ' : '') + '在主控台 / 选店助手都能看到</span></div></div>';
+                    h += '<div class="host-goal"><div><b>✅ 本局已拍板：' + esc(decided.name) + '</b><span>' + (decided.price ? '人均 ¥' + decided.price + ' · ' : '') + (decided.area ? esc(decided.area) + ' · ' : '') + '时间地点在上面的局信息里改</span></div></div>';
+                    h += '<div class="host-actions" style="margin:0 0 10px"><button type="button" class="btn btn-primary btn-sm" data-open-card="1">🎉 生成拍板结果卡</button><button type="button" class="btn btn-ghost btn-sm" id="btn-goto-after">🍻 去排饭后二场</button></div>';
                 }
                 if (roster.length && cands.length) {
                     var sc = currentScored();
@@ -2360,9 +3458,15 @@
             })() +
             '</div>' +
 
-            /* ⑤ 全员汇总 */
+            /* 通勤可执行：导航 / 出发地分组 / 集合回程倒推 */
+            commutePlanHTML() +
+
+            /* ⑤ 饭后二场安排 */
+            afterPlannerHTML() +
+
+            /* ⑥ 全员汇总 */
             (roster.length
-                ? '<h3 class="sec-title" style="margin:6px 2px 10px">⑤ 全员口味汇总（' + roster.length + ' 人）</h3>' + statsHTML(roster) +
+                ? '<h3 class="sec-title" style="margin:6px 2px 10px">⑥ 全员口味汇总（' + roster.length + ' 人）</h3>' + statsHTML(roster) +
                   '<div class="card"><h3 class="sec-title">成员名单（' + roster.length + '）</h3>' +
                   '<div class="member-grid">' + roster.map(memberHTML).join('') + '</div></div>'
                 : '<div class="card empty-card">' +
@@ -2411,10 +3515,136 @@
         if (btnSaveEvent) btnSaveEvent.addEventListener('click', function () {
             var t = ($('#host-event-title', view).value || '').trim();
             var h = ($('#host-event-host', view).value || '').trim();
+            var tm = ($('#host-event-time', view).value || '').trim();
+            var mt = ($('#host-event-meet', view).value || '').trim();
+            var nt = ($('#host-event-note', view).value || '').trim();
             if (!t) { toast('给这次聚会起个局名吧，比如「周五宿舍聚餐」'); return; }
-            saveEvent({ title: t.slice(0, 20), host: h.slice(0, 10) });
+            saveEvent({ title: t.slice(0, 20), host: h.slice(0, 10), timeText: tm.slice(0, 24), meetText: mt.slice(0, 28), cardNote: nt.slice(0, 60) });
             renderHost();
-            toast('已保存局名：' + t);
+            toast('已保存局名 / 时间地点');
+        });
+
+        // 多局管理
+        var btnArchiveRound = $('#btn-archive-round', view);
+        if (btnArchiveRound) btnArchiveRound.addEventListener('click', function () {
+            var snap = archiveCurrent(false);
+            if (!snap) return;
+            renderHost();
+            toast('已存为历史局：' + snap.title);
+        });
+        var btnNewRound = $('#btn-new-round', view);
+        if (btnNewRound) btnNewRound.addEventListener('click', function () {
+            var curRoster = loadRoster(), curD = loadDecided();
+            if ((curRoster.length || curD) && !confirm('把当前这一局存为历史并开启新一局？\n当前登记、拍板、二场安排会从工作区清空（历史里可随时恢复），餐厅候选库保留。')) return;
+            var seq = startNewRound();
+            renderHost();
+            window.scrollTo(0, 0);
+            toast('已开启第 ' + seq + ' 局：先去第 ① 步复制新邀请');
+        });
+        $$('[data-restore-session]', view).forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var id = btn.getAttribute('data-restore-session');
+                var s = null, list = loadSessions();
+                for (var i = 0; i < list.length; i++) if (list[i].id === id) s = list[i];
+                if (!s) return;
+                if (!confirm('恢复历史局「' + (s.title || '未命名聚餐') + '」到当前工作区？\n当前这一局如果已有登记，会先自动存进历史，不会丢。')) return;
+                var got = restoreSession(id);
+                renderHost();
+                toast(got ? '已恢复「' + (loadEvent().title || '') + '」' : '没找到这一局');
+            });
+        });
+        $$('[data-del-session]', view).forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var id = btn.getAttribute('data-del-session');
+                var list = loadSessions(), target = null;
+                for (var i = 0; i < list.length; i++) if (list[i].id === id) target = list[i];
+                if (!target) return;
+                if (!confirm('删除历史局「' + (target.title || '未命名聚餐') + '」？删除后不能恢复。')) return;
+                saveSessions(list.filter(function (x) { return x.id !== id; }));
+                renderHost();
+                toast('已删除历史局');
+            });
+        });
+
+        // 通勤开饭时间重算
+        var commuteMeal = $('#commute-meal-time', view);
+        if (commuteMeal) commuteMeal.addEventListener('change', function () {
+            var v = /^\d{2}:\d{2}$/.test(commuteMeal.value) ? commuteMeal.value : '18:00';
+            saveMealTime(v);
+            var core = $('#commute-core', view);
+            var cc = candFromDecided(loadDecided());
+            if (core && cc) core.innerHTML = commuteCoreHTML(cc, loadRoster(), v);
+            toast('已按 ' + v + ' 开饭重算集合时间');
+        });
+
+        // 去排饭后二场（滚动到 ⑤）
+        var btnGotoAfter = $('#btn-goto-after', view);
+        if (btnGotoAfter) btnGotoAfter.addEventListener('click', function () {
+            var el = document.getElementById('after-planner');
+            if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        /* —— ⑤ 饭后二场安排交互 —— */
+        function refreshAfterPreview() {
+            var bx = $('#after-timeline-box', view);
+            if (bx) bx.innerHTML = afterTimelineHTML(loadAfterPlan());
+        }
+        $$('[data-after-toggle]', view).forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var key = btn.getAttribute('data-after-toggle');
+                var idea = afterIdeaByKey(key);
+                if (!idea) return;
+                var plan = loadAfterPlan();
+                var idx = -1;
+                for (var i = 0; i < plan.items.length; i++) if (plan.items[i].key === key) idx = i;
+                if (idx > -1) {
+                    plan.items.splice(idx, 1);
+                    saveAfterPlan(plan);
+                    renderHost();
+                    toast('已从二场安排移除：' + idea.name);
+                    return;
+                }
+                var cand = candFromDecided(loadDecided());
+                var hub = afterHubOf(cand || {});
+                plan.items.push({ key: idea.key, name: idea.name, icon: idea.icon, min: idea.min, cost: idea.cost, place: afterPlaceIdea(idea, hub) });
+                saveAfterPlan(plan);
+                renderHost();
+                toast('已加入二场：' + idea.name);
+            });
+        });
+        $$('[data-after-remove]', view).forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var key = btn.getAttribute('data-after-remove');
+                var plan = loadAfterPlan();
+                plan.items = plan.items.filter(function (x) { return x.key !== key; });
+                saveAfterPlan(plan);
+                renderHost();
+            });
+        });
+        $$('[data-after-place]', view).forEach(function (inp) {
+            inp.addEventListener('input', function () {
+                var key = inp.getAttribute('data-after-place');
+                var plan = loadAfterPlan();
+                plan.items.forEach(function (x) { if (x.key === key) x.place = String(inp.value || '').slice(0, 40); });
+                saveAfterPlan(plan);
+                refreshAfterPreview();
+            });
+        });
+        var afterStart = $('#after-start', view);
+        if (afterStart) afterStart.addEventListener('change', function () {
+            var plan = loadAfterPlan(); plan.start = afterStart.value || '19:30'; saveAfterPlan(plan); refreshAfterPreview();
+        });
+        var afterBack = $('#after-back', view);
+        if (afterBack) afterBack.addEventListener('change', function () {
+            var plan = loadAfterPlan(); plan.backBy = afterBack.value || '22:30'; saveAfterPlan(plan); refreshAfterPreview();
+        });
+        var afterNote = $('#after-note', view);
+        if (afterNote) afterNote.addEventListener('input', function () {
+            var plan = loadAfterPlan(); plan.note = String(afterNote.value || '').slice(0, 40); saveAfterPlan(plan);
+        });
+        var btnCopyAfter = $('#btn-copy-after', view);
+        if (btnCopyAfter) btnCopyAfter.addEventListener('click', function () {
+            copyText(afterPlanText(), '已复制二场安排，发群里就行');
         });
 
         // 复制邀请文案 / 只复制邀请链接
@@ -2426,28 +3656,67 @@
         if (btnCopyInvLink) btnCopyInvLink.addEventListener('click', function () {
             copyText(inviteLinkOf(loadEvent()), '已复制邀请链接');
         });
+        var qrDetails = $('#invite-qr-details', view);
+        if (qrDetails) {
+            var renderQRIfOpen = function () {
+                if (!qrDetails.open) return;
+                var box = $('#invite-qr', view);
+                if (box && !box.getAttribute('data-loaded')) {
+                    box.setAttribute('data-loaded', '1');
+                    renderInviteQR(box, loadEvent());
+                }
+            };
+            qrDetails.addEventListener('toggle', renderQRIfOpen);
+            if (qrDetails.open) renderQRIfOpen();
+        }
 
         var btnImport = $('#btn-import', view);
         if (btnImport) btnImport.addEventListener('click', function () {
             var ta = $('#import-area', view);
             var text = (ta.value || '').trim();
             if (!text) { toast('先把回执 / 登记码粘贴进来'); return; }
-            var codes = text.match(/FJ1\.[A-Za-z0-9\-_]+/g) || [];
-            if (!codes.length) { toast('没找到回执里的登记码（FJ1. 开头），请检查是否完整复制'); return; }
-            var added = 0, updated = 0, bad = 0, names = [], seen = {};
-            codes.forEach(function (c) {
-                var m = decCode(c);
-                if (!m) { bad++; return; }
-                var res = upsertMember(m);
-                if (seen[m.name]) return; // 同一个人重复出现只算一次，后一条为准
-                seen[m.name] = 1;
-                names.push(m.name);
-                if (res.updated) updated++; else added++;
-            });
-            if (names.length === 0) { toast('登记码无法识别，请让同学重新复制回执'); return; }
-            lastImport = { added: added, updated: updated, bad: bad, names: names, ts: Date.now() };
-            renderHost();
-            toast('已导入 ' + (added + updated) + ' 人' + (updated ? '（更新 ' + updated + ' 人）' : '') + (bad ? '，' + bad + ' 条无效' : ''));
+            var extracted = extractReceiptCodes(text);
+            var codes = [], inviteCnt = 0;
+            extracted.forEach(function (x) { if (x.type === '2') inviteCnt++; else codes.push(x.raw); });
+            if (!codes.length) {
+                toast(inviteCnt ? '这些是 FJ2 邀请码（只带局名），不含口味登记；请让同学发 FJ1 / FJ3 回执码' : '没找到回执里的登记码（FJ1. / FJ3. 开头），请检查是否完整复制');
+                return;
+            }
+            btnImport.disabled = true;
+            var oldLabel = btnImport.textContent;
+            btnImport.textContent = '⏳ 正在解析 ' + codes.length + ' 条回执…';
+            (function () {
+                var added = 0, updated = 0, bad = 0, names = [], seen = {}, prevName = '';
+                function step(idx) {
+                    if (idx >= codes.length) return Promise.resolve();
+                    return decodeAnyReceipt(codes[idx]).then(function (m) {
+                        if (!m) { bad++; return step(idx + 1); }
+                        var res = upsertMember(m);
+                        if (seen[m.name]) return step(idx + 1); // 同名重复出现：后一条已覆盖，只算一次
+                        seen[m.name] = 1;
+                        names.push(m.name);
+                        if (res.updated) updated++; else added++;
+                        return step(idx + 1);
+                    });
+                }
+                step(0).then(function () {
+                    btnImport.disabled = false;
+                    btnImport.textContent = oldLabel;
+                    if (!names.length) {
+                        lastImport = { added: 0, updated: 0, bad: bad, names: [], ts: Date.now() };
+                        if (btnImport.isConnected) renderHost();
+                        toast(bad ? '这 ' + bad + ' 条回执码没认出来，可能复制不全或被截断，请让同学重新点「一键复制回执」' : '没有识别到有效的回执');
+                        return;
+                    }
+                    lastImport = { added: added, updated: updated, bad: bad, names: names, ts: Date.now() };
+                    if (btnImport.isConnected) renderHost();
+                    toast('已导入 ' + (added + updated) + ' 人' + (updated ? '（更新 ' + updated + ' 人）' : '') + (bad ? '，' + bad + ' 条无效' : '') + (inviteCnt ? '，跳过 ' + inviteCnt + ' 个邀请码' : ''));
+                }).catch(function () {
+                    btnImport.disabled = false;
+                    btnImport.textContent = oldLabel;
+                    toast('解析回执出错，请重试');
+                });
+            })();
         });
 
         // 保存应到名单
@@ -2509,7 +3778,16 @@
         if (m.rating) bits.push('<span class="stars">★ ' + m.rating + '</span>');
         if (m.reviewsText) bits.push('<span>' + esc(m.reviewsText) + '</span>');
         if (m.hours) bits.push('<span>🕒 ' + esc(m.hours) + '</span>');
-        return bits.length ? '<div class="cand-facts">' + bits.join('') + '</div>' : '';
+        var h = bits.length ? '<div class="cand-facts">' + bits.join('') + '</div>' : '';
+        var extras = [];
+        if (m.floor) extras.push('🏬 ' + esc(m.floor));
+        if (m.rooms) extras.push('🚪 标注有包厢 / 单间');
+        if (m.halal) extras.push('🕌 清真');
+        if (m.veg) extras.push('🥬 有素食选项');
+        if (m.booking || m.phone) extras.push('☎️ ' + esc(m.phone || '可订座') + (m.phone ? '（可电话问订位）' : ''));
+        if (m.verified) extras.push('✅ 核实于 ' + esc(m.verified));
+        if (extras.length) h += '<div class="cand-verify">' + extras.join(' · ') + '</div>';
+        return h;
     }
     function specialsNamesHTML(c, hitNames) {
         var sp = candSpecials(c);
@@ -2576,8 +3854,9 @@
             commuteBlockHTML(c, roster) +
             '<div class="cand-cost">💰 <b>' + roster.length + ' 人餐费估算：' + fmtMoney(c.price * roster.length) + '</b>（人均 ¥' + c.price + ' × ' + roster.length + ' 人，不含通勤）</div>' +
             '<div class="cand-metrics"><span>菜系 ' + sc.cuisinePct + '%</span><span>预算 ' + sc.budgetPct + '%</span><span>辣度 ' + sc.spicePct + '%</span><span>忌口 ' + sc.safePct + '%</span><span>口味 ' + sc.lightPct + '%</span><span>想吃 ' + sc.dishPct + '%</span></div>' +
+            matchPeopleHTML(c, sc, roster) +
             '<div class="cand-lines">' + reasons + warns + '</div>' +
-            '<button type="button" class="cand-del" data-delcand="' + esc(c.id) + '">移除这家</button>' +
+            '<div class="cand-actions"><button type="button" class="decider-btn primary" data-choose-cand="' + esc(c.id) + '">✓ 就选这家</button><button type="button" class="cand-del" data-delcand="' + esc(c.id) + '">移除这家</button></div>' +
             '</div>';
     }
 
@@ -2814,7 +4093,8 @@
             '<div><b>🎲 还是选不出来？</b><span class="decider-sub" id="decider-sub">' + esc(deciderSubText()) + '</span></div>' +
             '<button type="button" class="btn btn-primary btn-sm" id="btn-decide">帮我拍板</button>' +
             '</div>' +
-            (decided ? '<div class="decider-picked">✅ 本局已拍板：<b>' + esc(decided.name) + '</b>' + (decided.price ? '（人均 ¥' + decided.price + '）' : '') + '<button type="button" data-undecide="1">撤销</button></div>' : '') +
+            (decided ? '<div class="decider-picked">✅ 本局已拍板：<b>' + esc(decided.name) + '</b>' + (decided.price ? '（人均 ¥' + decided.price + '）' : '') + '<button type="button" data-undecide="1">撤销</button></div>' +
+                '<div class="decider-links"><button type="button" class="decider-btn primary" data-open-card="1">🎉 生成拍板结果卡</button><a class="decider-btn" href="#/host" style="text-decoration:none">🍻 去主控台排饭后二场</a></div>' : '') +
             '<div class="decider-out" id="decider-out"></div>' +
             '</div>';
 
@@ -2838,7 +4118,8 @@
                 '<div class="score-ring"><b>' + top.sc.total + '</b><small>匹配度</small></div>' +
                 '</div>' +
                 '<p class="pick-result-reason">' + (topOk ? esc(top.sc.reasons[0] || '') : '现有候选都不太适合，建议再加几家不同类型的店。') + '</p>' +
-                (topCommute ? '<div class="pick-commute"><b>🚏 通勤估算</b><div class="commute-modes">' + commuteModesHTML(topCommute) + '</div><div class="commute-group">' + commuteGroupText(topCommute) + '</div></div>' : '') +
+                ((top.sc.hardBlocked && top.sc.hardBlocked.length) ? '<p class="pick-result-warn">🙋 硬条件需要协调：' + top.sc.hardBlocked.slice(0, 3).map(function (b) { return esc(b.name) + '（' + esc(b.text) + '）'; }).join('；') + (top.sc.hardBlocked.length > 3 ? ' 等 ' + top.sc.hardBlocked.length + ' 人' : '') + '</p>' : '') +
+                (topCommute ? '<div class="pick-commute"><b>🚏 通勤估算</b><div class="commute-modes">' + commuteModesHTML(topCommute) + '</div><div class="commute-group">' + commuteGroupText(topCommute) + '</div>' + navLinksHTML(top.cand) + originGroupsHTML(roster) + '</div>' : (navLinksHTML(top.cand) + originGroupsHTML(roster))) +
                 '</div>';
 
             mainHtml += '<div class="card"><h3 class="sec-title">候选餐厅（' + scored.length + '）</h3>' +
@@ -2857,7 +4138,7 @@
         var remaining = PRESET_CANDIDATES.filter(function (p) { return !havePreset[p.key]; });
         if (remaining.length) {
             sideHtml += '<div class="card"><h3 class="sec-title">周边候选参考（郑东校区）</h3>' +
-                '<p class="muted-p">学校郑东校区周边的真实餐厅，信息来自抖音生活服务公开商家页（2026-12-26 查询，人均、评分以平台实时为准）。点「加入候选」就能按全员口味打分。</p>' +
+                '<p class="muted-p">学校郑东校区周边的真实餐厅（含铁锅炖 / 鸡鸭鹅 / 铜锅涮肉 / 清真 / 融合 / 自助等），信息来自抖音生活服务公开商家页（2026-12-26 核查，人均、评分、营业时间、楼层与订位电话以平台实时为准）。点「加入候选」就能按全员口味打分。</p>' +
                 '<div style="margin-top:4px">' +
                 remaining.map(function (p) {
                     var pe = commuteEstimate(p.distKm, roster.length);
@@ -2913,6 +4194,20 @@
             '<div class="field">' +
             '  <div class="flabel"><span>距校区距离（公里）</span><small>选填，填了估算通勤费用</small></div>' +
             '  <input class="input" id="c-dist" type="number" inputmode="decimal" min="0" max="50" step="0.1" placeholder="比如：1.2（也可以写 0.8）">' +
+            '</div>' +
+            '<div class="row2" style="gap:8px">' +
+            '  <div class="field"><div class="flabel"><span>营业时间</span><small>选填</small></div><input class="input" id="c-hours" maxlength="40" autocomplete="off" placeholder="比如：11:00–22:00"></div>' +
+            '  <div class="field"><div class="flabel"><span>楼层 / 具体位置</span><small>选填</small></div><input class="input" id="c-floor" maxlength="30" autocomplete="off" placeholder="比如：商场 4 楼"></div>' +
+            '</div>' +
+            '<div class="field">' +
+            '  <div class="flabel"><span>订座电话</span><small>选填 · 会显示“可电话问订位”</small></div>' +
+            '  <input class="input" id="c-phone" maxlength="30" autocomplete="off" placeholder="比如：0371-xxxxxxx">' +
+            '</div>' +
+            '<div class="field">' +
+            '  <div class="flabel"><span>实用标签</span><small>选填 · 可多选</small></div>' +
+            '  <div class="chips" data-cgroup="flags" data-multi="1">' +
+            ['有包厢 / 单间', '可订座', '清真', '有素食选项', '适合多人聚餐'].map(function (it) { return '<button type="button" class="chip" data-val="' + esc(it) + '">' + esc(it) + '</button>'; }).join('') +
+            '  </div>' +
             '</div>' +
             '<div class="field">' +
             '  <div class="flabel"><span>备注</span><small>选填</small></div>' +
@@ -3026,6 +4321,22 @@
             });
         }
 
+        function decideCandidate(c) {
+            if (!c) return;
+            saveDecided({ id: c.id, name: c.name, price: c.price, cuisine: c.cuisine || '', area: c.area || '', note: c.note || '', distKm: c.distKm || 0, ts: Date.now() });
+            renderPick();
+            toast('已拍板：' + c.name);
+        }
+        // 直接选一家（不用等随机拍板）
+        $$('[data-choose-cand]', view).forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var id = btn.getAttribute('data-choose-cand');
+                var list = loadCands(), found = null;
+                for (var i = 0; i < list.length; i++) if (list[i].id === id) found = list[i];
+                decideCandidate(found);
+            });
+        });
+
         // 移除候选
         $$('[data-delcand]', view).forEach(function (btn) {
             btn.addEventListener('click', function () {
@@ -3085,12 +4396,15 @@
         });
 
         // 手动添加
-        var form = { cuisine: '', spice: '', buffetForm: '', focus: [] };
+        var form = { cuisine: '', spice: '', buffetForm: '', focus: [], flags: [] };
         var nameIn = $('#c-name', view);
         var priceIn = $('#c-price', view);
         var areaIn = $('#c-area', view);
         var distIn = $('#c-dist', view);
         var noteIn = $('#c-note', view);
+        var hoursIn = $('#c-hours', view);
+        var floorIn = $('#c-floor', view);
+        var phoneIn = $('#c-phone', view);
 
         $$('.chips[data-cgroup]', view).forEach(function (box) {
             var group = box.getAttribute('data-cgroup');
@@ -3140,7 +4454,11 @@
             var newCand = {
                 id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
                 name: nm, cuisine: form.cuisine, price: price, spice: form.spice,
-                distKm: distKm, area: area, note: note, ts: Date.now()
+                distKm: distKm, area: area, note: note, ts: Date.now(),
+                hours: (hoursIn.value || '').trim().slice(0, 40),
+                floor: (floorIn.value || '').trim().slice(0, 30),
+                phone: (phoneIn.value || '').trim().slice(0, 30),
+                flags: (form.flags || []).slice()
             };
             newCand.dishTags = inferDishTags(newCand);
             newCand.dishInfo = {};
@@ -3193,9 +4511,7 @@
                 var found = null;
                 for (var i = 0; i < cs.length; i++) if (cs[i].id === id) found = cs[i];
                 if (!found) return;
-                saveDecided({ id: found.id, name: found.name, price: found.price, ts: Date.now() });
-                renderPick();
-                toast('已拍板：' + found.name);
+                decideCandidate(found);
             }
         });
         var btnUndo = $('[data-undecide]', view);
@@ -3216,12 +4532,361 @@
         });
     }
 
+    /* ================= PWA 安装 & 邀请二维码 ================= */
+    var deferredInstallPrompt = null;
+    function isStandaloneApp() {
+        try { return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; }
+    }
+    function syncPwaUI() {
+        var st = document.getElementById('pwa-state');
+        if (!st) return;
+        if (isStandaloneApp()) st.textContent = '已安装 · 正在从桌面独立窗口运行';
+        else if (deferredInstallPrompt) st.textContent = '浏览器支持一键安装，点左边按钮就能装到桌面';
+        else if (location.protocol === 'file:') st.textContent = '用 GitHub Pages 网址打开后可安装到桌面（file:// 不支持）';
+        else st.textContent = '可离线打开 · 添加到主屏幕 / 桌面后像 App 一样用';
+    }
+    function doPwaPrompt() {
+        if (!deferredInstallPrompt) return false;
+        var ev = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        try { ev.prompt(); } catch (e) {}
+        if (ev.userChoice && ev.userChoice.then) {
+            ev.userChoice.then(function (c) {
+                if (c && c.outcome === 'accepted') toast('已开始安装，安装好后从桌面图标打开');
+                else toast('已取消安装，随时可以再点安装');
+                syncPwaUI();
+            }).catch(function () { syncPwaUI(); });
+        } else syncPwaUI();
+        return true;
+    }
+    function closePwaHelp() {
+        var ex = document.getElementById('pwa-modal');
+        if (ex) ex.remove();
+        document.documentElement.style.overflow = '';
+    }
+    function showPwaHelp(msg) {
+        closePwaHelp();
+        var wrap = document.createElement('div');
+        wrap.id = 'pwa-modal'; wrap.className = 'modal-backdrop';
+        wrap.innerHTML = '<div class="card-modal" role="dialog" aria-modal="true" aria-label="安装到桌面">' +
+            '<div class="card-modal-head"><b>📲 把聚餐小助手装到桌面</b><button type="button" class="card-modal-close" id="pwa-help-close" aria-label="关闭">×</button></div>' +
+            (msg ? '<p class="pwa-msg">' + esc(msg) + '</p>' : '') +
+            '<div class="pwa-steps">' +
+            '<div><b>🤖 安卓 Chrome / Edge / 华为等浏览器</b><span>右上角「⋮」菜单 →「添加到主屏幕」或「安装应用」→ 确认安装。</span></div>' +
+            '<div><b>🍎 iPhone / iPad 的 Safari</b><span>点底部中间的「分享」按钮 → 往下找到「添加到主屏幕」→ 右上角「添加」。</span></div>' +
+            '<div><b>💻 电脑 Edge / Chrome</b><span>看地址栏右侧的「安装」图标（电脑屏幕带箭头），或菜单 →「应用 / 安装聚餐小助手」。</span></div>' +
+            '<div><b>💬 在微信 / QQ 里点开的</b><span>先点右上角「…」→「在浏览器中打开」，再按上面步骤添加到桌面。</span></div>' +
+            '</div>' +
+            (deferredInstallPrompt ? '<button type="button" class="btn btn-primary btn-block" id="pwa-install-now" style="margin-top:4px">⚡ 立即一键安装</button>' : '') +
+            '<p class="qr-tip" style="margin-top:10px">装好后桌面会出现橙色「聚」图标，有网时自动取最新版，断网也能打开已缓存页面。登记数据仍然只存在这台设备浏览器里，换设备请用回执码 / 邀请链接。</p>' +
+            '</div>';
+        document.body.appendChild(wrap);
+        document.documentElement.style.overflow = 'hidden';
+        wrap.addEventListener('click', function (e) { if (e.target === wrap) closePwaHelp(); });
+        wrap.querySelector('#pwa-help-close').addEventListener('click', closePwaHelp);
+        var nowBtn = document.getElementById('pwa-install-now');
+        if (nowBtn) nowBtn.addEventListener('click', function () { if (doPwaPrompt()) closePwaHelp(); });
+    }
+    function handleInstallClick() {
+        if (isStandaloneApp()) { toast('已经是从桌面独立窗口打开的啦'); return; }
+        if (doPwaPrompt()) return;
+        var msg = '';
+        if (location.protocol === 'file:') msg = '你现在是双击本地文件打开的（file://），浏览器不允许安装；把页面放到 GitHub Pages 等 https 网址打开后再点安装。';
+        else if (window.isSecureContext === false) msg = '当前不是 https 安全连接，浏览器不允许安装 PWA；请用 https 网址打开。';
+        showPwaHelp(msg);
+    }
+
+    /* 邀请二维码：内置 QR 编码器（字节模式 + M 级纠错 + 版本 1–10），不依赖外部 CDN，断网也能出码 */
+    var QR_RS_M = [
+        null,
+        { ecc: 10, blocks: [[1, 16]] },
+        { ecc: 16, blocks: [[1, 28]] },
+        { ecc: 26, blocks: [[1, 44]] },
+        { ecc: 18, blocks: [[2, 32]] },
+        { ecc: 24, blocks: [[2, 43]] },
+        { ecc: 16, blocks: [[4, 27]] },
+        { ecc: 18, blocks: [[4, 31]] },
+        { ecc: 22, blocks: [[2, 38], [2, 39]] },
+        { ecc: 22, blocks: [[3, 36], [2, 37]] },
+        { ecc: 26, blocks: [[4, 43], [1, 44]] }
+    ];
+    var QR_ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+    function qrGfMul(a, b) {
+        var r = 0;
+        for (var i = 0; i < 8; i++) {
+            if (b & 1) r ^= a;
+            var hi = a & 128;
+            a = (a << 1) & 255;
+            if (hi) a ^= 0x11D;
+            b >>= 1;
+        }
+        return r;
+    }
+    function qrGenPoly(n) {
+        var p = [1];
+        var exp = [1];
+        for (var k = 1; k < n; k++) exp[k] = qrGfMul(exp[k - 1], 2);
+        for (var i = 0; i < n; i++) {
+            var q = [];
+            for (var z = 0; z <= p.length; z++) q.push(0);
+            for (var j = 0; j < p.length; j++) { q[j] ^= p[j]; q[j + 1] ^= qrGfMul(p[j], exp[i]); }
+            p = q;
+        }
+        return p;
+    }
+    function qrRemainder(data, gen, eccLen) {
+        var res = [];
+        for (var z = 0; z < eccLen; z++) res.push(0);
+        for (var i = 0; i < data.length; i++) {
+            var factor = data[i] ^ res[0];
+            res.shift(); res.push(0);
+            for (var j = 0; j < eccLen; j++) res[j] ^= qrGfMul(gen[j + 1], factor);
+        }
+        return res;
+    }
+    function qrEncodeData(text) {
+        var bytes = new TextEncoder().encode(String(text || ''));
+        var ver = 0, tb = null, dataCw = 0;
+        for (var v = 1; v <= 10; v++) {
+            var t = QR_RS_M[v], sum = 0;
+            t.blocks.forEach(function (b) { sum += b[0] * b[1]; });
+            var need = 4 + (v <= 9 ? 8 : 16) + bytes.length * 8;
+            if (need <= sum * 8) { ver = v; tb = t; dataCw = sum; break; }
+        }
+        if (!ver) return null;
+        var bits = [];
+        function push(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); }
+        push(4, 4);
+        push(bytes.length, ver <= 9 ? 8 : 16);
+        for (var i = 0; i < bytes.length; i++) push(bytes[i], 8);
+        var cap = dataCw * 8;
+        var term = Math.min(4, cap - bits.length);
+        for (var t0 = 0; t0 < term; t0++) bits.push(0);
+        while (bits.length % 8) bits.push(0);
+        var data = [], pad = 0xEC;
+        for (var k = 0; k < bits.length; k += 8) {
+            var b = 0;
+            for (var z = 0; z < 8; z++) b = (b << 1) | bits[k + z];
+            data.push(b);
+        }
+        while (data.length < dataCw) { data.push(pad); pad = pad === 0xEC ? 0x11 : 0xEC; }
+        var gen = qrGenPoly(tb.ecc);
+        var blocksData = [], blocksEcc = [], off = 0;
+        tb.blocks.forEach(function (g) {
+            for (var c = 0; c < g[0]; c++) {
+                var d = data.slice(off, off + g[1]); off += g[1];
+                blocksData.push(d);
+                blocksEcc.push(qrRemainder(d, gen, tb.ecc));
+            }
+        });
+        var out = [], maxD = 0;
+        blocksData.forEach(function (d) { if (d.length > maxD) maxD = d.length; });
+        for (var x = 0; x < maxD; x++) blocksData.forEach(function (d) { if (x < d.length) out.push(d[x]); });
+        for (var y = 0; y < tb.ecc; y++) blocksEcc.forEach(function (e) { out.push(e[y]); });
+        return { version: ver, codewords: out, size: 17 + 4 * ver };
+    }
+    function qrFormatBits(mask) {
+        var data = mask; // 纠错级别 M 的两位标识是 00
+        var rem = data;
+        for (var i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+        return ((data << 10) | rem) ^ 0x5412;
+    }
+    function qrVersionBits(version) {
+        var rem = version;
+        for (var i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+        return (version << 12) | rem;
+    }
+    function qrFormatCells(size) {
+        var cells = [];
+        for (var i = 0; i <= 5; i++) cells.push([i, 8]);
+        cells.push([7, 8]); cells.push([8, 8]); cells.push([8, 7]);
+        for (var j = 9; j < 15; j++) cells.push([8, 14 - j]);
+        for (var a = 0; a < 8; a++) cells.push([8, size - 1 - a]);
+        for (var b = 8; b < 15; b++) cells.push([size - 15 + b, 8]);
+        return cells;
+    }
+    function qrMaskBit(mask, r, c) {
+        switch (mask) {
+            case 0: return (r + c) % 2 === 0;
+            case 1: return r % 2 === 0;
+            case 2: return c % 3 === 0;
+            case 3: return (r + c) % 3 === 0;
+            case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+            case 5: return (r * c) % 2 + (r * c) % 3 === 0;
+            case 6: return ((r * c) % 2 + (r * c) % 3) % 2 === 0;
+            default: return ((r + c) % 2 + (r * c) % 3) % 2 === 0;
+        }
+    }
+    function qrPenalty(m, size) {
+        var pen = 0, r, c, i;
+        for (r = 0; r < size; r++) {
+            var run = 1;
+            for (c = 1; c <= size; c++) {
+                if (c < size && m[r][c] === m[r][c - 1]) run++;
+                else { if (run >= 5) pen += 3 + run - 5; run = 1; }
+            }
+        }
+        for (c = 0; c < size; c++) {
+            var runV = 1;
+            for (r = 1; r <= size; r++) {
+                if (r < size && m[r][c] === m[r - 1][c]) runV++;
+                else { if (runV >= 5) pen += 3 + runV - 5; runV = 1; }
+            }
+        }
+        for (r = 0; r < size - 1; r++) for (c = 0; c < size - 1; c++) {
+            var v = m[r][c];
+            if (v === m[r][c + 1] && v === m[r + 1][c] && v === m[r + 1][c + 1]) pen += 3;
+        }
+        var p1 = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0], p2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+        function hit(arr) {
+            for (var start = 0; start <= arr.length - 11; start++) {
+                var ok1 = true, ok2 = true;
+                for (var q = 0; q < 11; q++) { if (arr[start + q] !== p1[q]) ok1 = false; if (arr[start + q] !== p2[q]) ok2 = false; }
+                if (ok1 || ok2) return true;
+            }
+            return false;
+        }
+        for (r = 0; r < size; r++) {
+            var row = []; for (c = 0; c < size; c++) row.push(m[r][c]);
+            if (hit(row)) pen += 40;
+        }
+        for (c = 0; c < size; c++) {
+            var col = []; for (r = 0; r < size; r++) col.push(m[r][c]);
+            if (hit(col)) pen += 40;
+        }
+        var dark = 0, total = size * size;
+        for (r = 0; r < size; r++) for (c = 0; c < size; c++) dark += m[r][c];
+        pen += Math.floor(Math.abs(dark * 100 / total - 50) / 5) * 10;
+        return pen;
+    }
+    function qrMatrix(text) {
+        var enc = qrEncodeData(text);
+        if (!enc) return null;
+        var version = enc.version, size = enc.size, cw = enc.codewords;
+        var m = [], fn = [], r, c;
+        for (r = 0; r < size; r++) { m.push([]); fn.push([]); for (c = 0; c < size; c++) { m[r].push(0); fn[r].push(false); } }
+        function setCell(rr, cc, val) { if (rr >= 0 && rr < size && cc >= 0 && cc < size) { m[rr][cc] = val ? 1 : 0; fn[rr][cc] = true; } }
+        [[0, 0], [0, size - 7], [size - 7, 0]].forEach(function (o) {
+            var or = o[0], oc = o[1];
+            for (r = -1; r <= 7; r++) for (c = -1; c <= 7; c++) {
+                var inside = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+                var dark = inside && ((r === 0 || r === 6) && c >= 0 && c <= 6 || (c === 0 || c === 6) && r >= 0 && r <= 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+                setCell(or + r, oc + c, dark);
+            }
+        });
+        var apos = QR_ALIGN[version] || [];
+        apos.forEach(function (cr) {
+            apos.forEach(function (cc) {
+                if ((cr === 6 && cc === 6) || (cr === 6 && cc === size - 7) || (cr === size - 7 && cc === 6)) return;
+                for (var dr = -2; dr <= 2; dr++) for (var dc = -2; dc <= 2; dc++) setCell(cr + dr, cc + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+            });
+        });
+        for (var t = 0; t < size; t++) {
+            if (!fn[6][t]) setCell(6, t, t % 2 === 0);
+            if (!fn[t][6]) setCell(t, 6, t % 2 === 0);
+        }
+        var fmtCells = qrFormatCells(size);
+        fmtCells.forEach(function (fc) { setCell(fc[0], fc[1], 0); });
+        setCell(size - 8, 8, 1);
+        if (version >= 7) {
+            var vb = qrVersionBits(version);
+            for (var vi = 0; vi < 18; vi++) {
+                var bit = (vb >>> vi) & 1, va = size - 11 + vi % 3, vbr = Math.floor(vi / 3);
+                setCell(vbr, va, bit); setCell(va, vbr, bit);
+            }
+        }
+        var bitIdx = 0, totalBits = cw.length * 8;
+        for (var col = size - 1; col >= 1; col -= 2) {
+            if (col === 6) col--;
+            var upward = ((col + 1) & 2) === 0;
+            for (var step = 0; step < size; step++) {
+                var row = upward ? size - 1 - step : step;
+                for (var j = 0; j < 2; j++) {
+                    var cc2 = col - j;
+                    if (!fn[row][cc2]) {
+                        var db = bitIdx < totalBits ? (cw[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1 : 0;
+                        m[row][cc2] = db; bitIdx++;
+                    }
+                }
+            }
+        }
+        var best = null, bestPen = Infinity, bestMask = 0;
+        for (var mask = 0; mask < 8; mask++) {
+            var mm = [];
+            for (r = 0; r < size; r++) {
+                mm.push([]);
+                for (c = 0; c < size; c++) mm[r].push(fn[r][c] ? m[r][c] : (m[r][c] ^ (qrMaskBit(mask, r, c) ? 1 : 0)));
+            }
+            var fb = qrFormatBits(mask);
+            for (var fi = 0; fi < 15; fi++) {
+                var fv = (fb >>> fi) & 1, f1 = fmtCells[fi], f2 = fmtCells[fi + 15];
+                mm[f1[0]][f1[1]] = fv; mm[f2[0]][f2[1]] = fv;
+            }
+            var pen = qrPenalty(mm, size);
+            if (pen < bestPen) { bestPen = pen; best = mm; bestMask = mask; }
+        }
+        return { size: size, version: version, mask: bestMask, matrix: best };
+    }
+    function qrSvg(text) {
+        try {
+            var qr = qrMatrix(text);
+            if (!qr) return '';
+            var size = qr.size, n = size + 8, d = '';
+            for (var r = 0; r < size; r++) for (var c = 0; c < size; c++) {
+                if (qr.matrix[r][c]) d += 'M' + (c + 4) + ' ' + (r + 4) + 'h1v1h-1z';
+            }
+            return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img" aria-label="邀请二维码"><rect width="' + n + '" height="' + n + '" fill="#FFFFFF"/><path d="' + d + '" fill="#1F140C"/></svg>';
+        } catch (e) { return ''; }
+    }
+    function renderInviteQR(container, ev) {
+        if (!container) return;
+        var link = inviteLinkOf(ev);
+        var svg = qrSvg(link);
+        if (!svg) {
+            container.innerHTML = '<div class="qr-fallback">邀请链接有点长，二维码没生成。直接复制邀请链接发群一样能登记：<br><button type="button" class="btn btn-ghost btn-sm" data-copy-qr-link="1">🔗 复制邀请链接发群</button></div>';
+            return;
+        }
+        container.innerHTML = '<div class="qr-img">' + svg + '</div>' +
+            '<p class="qr-tip">同学扫码 → 自动带入「' + esc(ev.title || '聚餐') + '」邀请并打开 5 步登记。扫不开就复制邀请链接发群。</p>';
+    }
+
     /* ================= 启动 ================= */
+    document.addEventListener('click', function (e) {
+        var el = e.target;
+        if (!el || !el.closest) return;
+        var t = el.closest('[data-open-card]');
+        if (t) { e.preventDefault(); openCardModal(); return; }
+        var cp = el.closest('[data-copy-cand]');
+        if (cp) { e.preventDefault(); copyText(cp.getAttribute('data-copy-cand') + ' 郑州', '已复制店名，粘贴到地图 / 群里都行'); return; }
+        if (el.closest('#btn-install-app')) { e.preventDefault(); handleInstallClick(); return; }
+        var cq = el.closest('[data-copy-qr-link]');
+        if (cq) { e.preventDefault(); copyText(inviteLinkOf(loadEvent()), '已复制邀请链接，发到群里就行'); return; }
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { closeCardModal(); closePwaHelp(); }
+    });
+    window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        syncPwaUI();
+    });
+    window.addEventListener('appinstalled', function () {
+        deferredInstallPrompt = null;
+        closePwaHelp();
+        syncPwaUI();
+        toast('已安装到桌面，下次从「聚」图标直接打开');
+    });
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+    }
     window.addEventListener('hashchange', render);
     if (!location.hash) {
         try { history.replaceState(null, '', '#/home'); } catch (e) {}
     }
     render();
+    syncPwaUI();
 })();
 </script>
 </body>
