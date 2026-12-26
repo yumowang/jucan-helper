@@ -1,0 +1,3228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FFF8F0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>聚餐小助手 · 口味登记</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { margin: 0; padding: 0; }
+        body {
+            font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 15px;
+            line-height: 1.55;
+            color: #2B211A;
+            background: #FFF8F0;
+            -webkit-font-smoothing: antialiased;
+        }
+        body::before {
+            content: "";
+            position: fixed; inset: 0; z-index: -1;
+            background:
+                radial-gradient(420px 320px at 88% -40px, rgba(255,138,76,.24), transparent 70%),
+                radial-gradient(380px 300px at -60px 30%, rgba(255,196,120,.20), transparent 70%),
+                radial-gradient(460px 380px at 110% 92%, rgba(88,190,160,.13), transparent 70%),
+                #FFF8F0;
+        }
+        a { color: inherit; }
+        button { font-family: inherit; }
+
+        .app { max-width: 520px; margin: 0 auto; padding: 0 16px calc(96px + env(safe-area-inset-bottom)); }
+
+        /* ===== 通用组件 ===== */
+        .page { animation: pageIn .28s ease both; }
+        @keyframes pageIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background: #fff; border: 1px solid #F5E7DA; border-radius: 20px; padding: 18px; box-shadow: 0 6px 22px rgba(190,120,70,.07); margin-bottom: 14px; }
+        .sec-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; margin: 0 0 12px; }
+        .sec-title::before { content: ""; width: 4px; height: 16px; border-radius: 4px; background: linear-gradient(180deg, #FF8A4C, #FF5A1F); flex: none; }
+        .sub-title { margin: 16px 0 10px; padding-top: 12px; border-top: 1px dashed #F3E5D7; font-size: 13px; font-weight: 800; color: #4E4035; }
+        .muted-p { margin: 0; font-size: 13px; color: #97877A; }
+
+        .btn { appearance: none; border: 0; cursor: pointer; font-family: inherit; font-size: 15px; font-weight: 700; border-radius: 16px; padding: 14px 18px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform .12s ease, box-shadow .2s ease; text-decoration: none; }
+        .btn:active { transform: scale(.97); }
+        .btn-primary { background: linear-gradient(135deg, #FF7A45, #FF5A1F); color: #fff; box-shadow: 0 8px 20px rgba(255,90,31,.30); }
+        .btn-ghost { background: #fff; color: #3B2D23; border: 1.5px solid #F0DFD0; box-shadow: 0 4px 14px rgba(190,120,70,.06); }
+        .btn-block { width: 100%; }
+        .btn-sm { padding: 10px 12px; font-size: 13px; border-radius: 13px; }
+        .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        .text-danger { display: block; margin: 14px auto 0; background: none; border: 0; color: #C94A3A; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 6px 10px; }
+
+        /* ===== 首页 ===== */
+        .brand { display: flex; align-items: center; gap: 11px; padding: 24px 2px 16px; }
+        .brand-logo { width: 44px; height: 44px; border-radius: 15px; background: linear-gradient(135deg, #FF8A4C, #FF5A1F); display: grid; place-items: center; font-size: 23px; box-shadow: 0 8px 18px rgba(255,90,31,.28); flex: none; }
+        .brand-text h1 { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: .5px; line-height: 1.3; }
+        .brand-text p { margin: 1px 0 0; font-size: 12px; color: #97877A; }
+
+        .hero { position: relative; border-radius: 26px; padding: 24px 22px 20px; background: linear-gradient(140deg, #FF8447 0%, #FF6426 55%, #F04E14 100%); color: #fff; overflow: hidden; box-shadow: 0 14px 34px rgba(240,90,30,.28); }
+        .hero::after { content: "🍲"; position: absolute; right: -12px; bottom: -30px; font-size: 132px; opacity: .15; transform: rotate(-8deg); pointer-events: none; }
+        .hero-tag { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,.20); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+        .hero h2 { font-size: 27px; line-height: 1.32; margin: 14px 0 8px; font-weight: 900; letter-spacing: .5px; }
+        .hero p { margin: 0; font-size: 13.5px; opacity: .93; max-width: 290px; }
+        .hero-stats { display: flex; gap: 10px; margin-top: 18px; position: relative; z-index: 1; }
+        .hero-stat { background: rgba(255,255,255,.17); border-radius: 14px; padding: 8px 16px; font-size: 12px; line-height: 1.4; }
+        .hero-stat b { display: block; font-size: 21px; font-weight: 800; }
+
+        .me-banner { display: flex; align-items: center; gap: 11px; margin-top: 14px; background: #fff; border: 1px solid #F5E7DA; border-radius: 18px; padding: 12px 14px; text-decoration: none; box-shadow: 0 4px 16px rgba(190,120,70,.05); }
+        .me-banner b { display: block; font-size: 14.5px; }
+        .me-banner span { display: block; font-size: 12px; color: #97877A; margin-top: 1px; }
+
+        .action-card { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #F5E7DA; border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; text-decoration: none; box-shadow: 0 4px 16px rgba(190,120,70,.05); transition: transform .12s ease; }
+        .action-card:active { transform: scale(.98); }
+        .ac-icon { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; flex: none; }
+        .ac-text { flex: 1; min-width: 0; }
+        .ac-text b { display: block; font-size: 15.5px; }
+        .ac-text span { display: block; font-size: 12px; color: #97877A; margin-top: 2px; }
+        .ac-arrow { font-size: 22px; color: #C9B7A8; font-weight: 400; line-height: 1; }
+
+        .section-gap { height: 16px; }
+
+        .steps { list-style: none; margin: 0; padding: 0; }
+        .steps li { display: flex; gap: 11px; align-items: flex-start; padding: 9px 0; }
+        .steps li + li { border-top: 1px dashed #F3E5D7; }
+        .step-no { width: 24px; height: 24px; border-radius: 50%; background: #FFF0E6; color: #FF5A1F; font-size: 12.5px; font-weight: 800; display: grid; place-items: center; flex: none; margin-top: 1px; }
+        .steps b { font-size: 14px; }
+        .steps p { margin: 2px 0 0; font-size: 12.5px; color: #97877A; }
+        .foot-note { text-align: center; font-size: 11.5px; color: #B3A396; padding: 8px 0 4px; }
+
+        /* ===== 页头 & 表单 ===== */
+        .page-head { padding: 26px 2px 14px; }
+        .page-head h1 { margin: 0 0 4px; font-size: 25px; font-weight: 900; letter-spacing: .5px; }
+        .page-head p { margin: 0; font-size: 13px; color: #8D7C6E; }
+
+        .field { margin-bottom: 22px; }
+        .field:last-child { margin-bottom: 4px; }
+        .flabel { display: flex; align-items: baseline; justify-content: space-between; font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+        .flabel em { font-style: normal; color: #FF5A1F; font-size: 12px; margin-left: 3px; }
+        .flabel small { font-weight: 400; color: #A39283; font-size: 12px; }
+        .fhint { font-size: 12px; color: #A39283; margin-top: 8px; }
+
+        .input { width: 100%; border: 1.5px solid #EFDFD0; background: #FFFDFB; border-radius: 14px; padding: 13px 14px; font-size: 15px; font-family: inherit; color: #2B211A; outline: none; transition: border-color .15s ease, box-shadow .15s ease; appearance: none; }
+        .input:focus { border-color: #FF7A45; box-shadow: 0 0 0 3px rgba(255,122,69,.14); background: #fff; }
+        .input::placeholder { color: #C2B3A6; }
+        textarea.input { resize: vertical; line-height: 1.5; }
+
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .chip { border: 1.5px solid #EFDFD0; background: #fff; color: #5B4A3C; font-family: inherit; font-size: 14px; padding: 9px 14px; border-radius: 999px; cursor: pointer; transition: all .15s ease; line-height: 1.25; }
+        .chip:active { transform: scale(.95); }
+        .chip.on { background: linear-gradient(135deg, #FF7A45, #FF5A1F); border-color: transparent; color: #fff; font-weight: 600; box-shadow: 0 5px 12px rgba(255,90,31,.24); }
+        .chip.on::before { content: "✓ "; font-size: 11px; }
+
+        /* ===== 名片 ===== */
+        .success-head { text-align: center; padding: 26px 0 4px; }
+        .success-badge { width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 12px; background: linear-gradient(135deg, #2EC4A0, #17A398); color: #fff; display: grid; place-items: center; font-size: 28px; box-shadow: 0 10px 24px rgba(23,163,152,.30); }
+        .success-head h1 { margin: 0; font-size: 22px; font-weight: 900; }
+        .success-head p { margin: 4px 0 0; font-size: 13px; color: #8D7C6E; }
+
+        .idcard { position: relative; background: linear-gradient(160deg, #FFFFFF 0%, #FFFBF7 100%); border: 1px solid #F5E7DA; border-radius: 24px; padding: 20px; box-shadow: 0 12px 30px rgba(190,120,70,.10); margin: 16px 0 14px; overflow: hidden; }
+        .idcard::before { content: ""; position: absolute; top: -46px; right: -46px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, rgba(255,138,76,.16), transparent 70%); }
+        .idcard-top { display: flex; align-items: center; gap: 12px; position: relative; }
+        .avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #FF9A5C, #FF6426); color: #fff; font-size: 19px; font-weight: 800; display: grid; place-items: center; flex: none; }
+        .avatar.big { width: 54px; height: 54px; font-size: 23px; }
+        .idcard-name { flex: 1; min-width: 0; }
+        .idcard-name h2 { margin: 0; font-size: 20px; font-weight: 900; line-height: 1.3; word-break: break-all; }
+        .idcard-name p { margin: 2px 0 0; font-size: 12.5px; color: #97877A; word-break: break-all; }
+        .stamp { font-size: 11px; font-weight: 700; color: #17A398; background: #E1F5F2; border: 1px solid #BFE8E0; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+
+        .idcard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 4px; }
+        .kv { background: #FFF7F0; border-radius: 13px; padding: 9px 12px; }
+        .kv span { display: block; font-size: 11px; color: #A39283; }
+        .kv b { display: block; font-size: 15px; margin-top: 1px; }
+
+        .idblock { margin-top: 14px; }
+        .idblock .k { display: block; font-size: 12px; color: #A39283; margin-bottom: 6px; }
+        .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+        .tag { display: inline-flex; align-items: center; font-size: 12.5px; padding: 4px 10px; border-radius: 999px; background: #FFF3EA; color: #B4530F; font-weight: 500; line-height: 1.4; }
+        .tag.plain { background: #F6F1EC; color: #6B5B4D; }
+        .tag.green { background: #E7F6F2; color: #117D76; }
+        .tag.danger { background: #FDECEA; color: #C0392B; }
+        .none-text { font-size: 12.5px; color: #B3A396; }
+
+        .code-preview { margin-top: 12px; background: #FBF5EF; border: 1px dashed #EDDCCB; border-radius: 12px; padding: 9px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #9A8676; word-break: break-all; line-height: 1.5; }
+        .btn-row { display: flex; flex-direction: column; gap: 10px; margin-top: 2px; }
+
+        /* ===== 汇总页 ===== */
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+        .stat-tile { background: #fff; border: 1px solid #F5E7DA; border-radius: 18px; padding: 13px 15px; box-shadow: 0 4px 16px rgba(190,120,70,.05); }
+        .stat-tile span { display: block; font-size: 11.5px; color: #97877A; }
+        .stat-tile b { display: block; font-size: 22px; font-weight: 800; margin-top: 3px; line-height: 1.3; }
+        .stat-tile b.small { font-size: 16.5px; padding-top: 5px; }
+        .stat-tile b small { font-size: 12px; font-weight: 600; color: #97877A; }
+
+        .tips { list-style: none; margin: 0; padding: 0; }
+        .tips li { position: relative; padding: 0 0 0 16px; font-size: 13px; color: #4E4035; line-height: 1.6; }
+        .tips li + li { margin-top: 7px; }
+        .tips li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 5px; height: 5px; border-radius: 50%; background: #FF7A45; }
+
+        .bar-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+        .bar-row + .bar-row { margin-top: 9px; }
+        .bar-label { width: 58px; flex: none; color: #5B4A3C; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bar-row.wide { align-items: flex-start; }
+        .bar-row.wide .bar-label { width: 132px; white-space: normal; word-break: break-all; overflow: visible; text-overflow: clip; line-height: 1.45; }
+        .bar-row.wide .bar-track, .bar-row.wide .bar-num { margin-top: 5px; }
+        .bar-track { flex: 1; height: 8px; border-radius: 99px; background: #F7ECE2; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #FFA25E, #FF6426); min-width: 0; }
+        .bar-num { width: 20px; text-align: right; color: #97877A; font-variant-numeric: tabular-nums; }
+
+        .member { padding: 13px 0; }
+        .member + .member { border-top: 1px dashed #F3E5D7; }
+        .member:first-of-type { padding-top: 2px; }
+        .member-head { display: flex; align-items: center; gap: 10px; }
+        .member-head .avatar { width: 36px; height: 36px; font-size: 15px; }
+        .member-info { flex: 1; min-width: 0; }
+        .member-info b { display: block; font-size: 14.5px; line-height: 1.35; word-break: break-all; }
+        .member-info span { display: block; font-size: 11.5px; color: #97877A; }
+        .del-btn { border: 0; background: transparent; color: #C9A99B; font-size: 12px; cursor: pointer; padding: 4px 2px; flex: none; }
+        .member .tag-row { margin-top: 8px; }
+        .member .tag { font-size: 11.5px; padding: 3px 9px; }
+
+        .import-area { margin: 10px 0 10px; }
+        .note-line { font-size: 12.5px; color: #6B5B4D; margin-top: 8px; }
+
+        .empty-card { text-align: center; padding: 30px 20px 26px; }
+        .empty-emoji { font-size: 46px; }
+        .empty-card h3 { margin: 10px 0 6px; font-size: 17px; font-weight: 800; }
+        .empty-card p { margin: 0 0 16px; font-size: 13px; color: #97877A; }
+
+        /* ===== 选店助手 ===== */
+        .pick-result { background: linear-gradient(150deg, #FFF1E5 0%, #FFFFFF 62%); }
+        .pick-result-label { font-size: 12px; font-weight: 800; color: #C25A1E; letter-spacing: .3px; }
+        .pick-result-main { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+        .pick-result-main > div:first-child { flex: 1; min-width: 0; }
+        .pick-result-main h2 { margin: 0; font-size: 20px; font-weight: 900; line-height: 1.3; word-break: break-all; }
+        .pick-result-main p { margin: 3px 0 0; font-size: 12.5px; color: #8D7C6E; }
+        .pick-result-reason { margin: 10px 0 0; font-size: 13px; color: #4E4035; }
+        .score-ring { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #FF8A4C, #FF5A1F); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; box-shadow: 0 6px 14px rgba(255,90,31,.28); }
+        .score-ring b { font-size: 21px; font-weight: 900; line-height: 1.1; }
+        .score-ring small { font-size: 9.5px; opacity: .92; }
+
+        .cand { padding: 14px 0; }
+        .cand + .cand { border-top: 1px dashed #F3E5D7; }
+        .cand:first-of-type { padding-top: 2px; }
+        .cand-head { display: flex; align-items: flex-start; gap: 10px; }
+        .cand-title { flex: 1; min-width: 0; font-size: 15.5px; font-weight: 700; line-height: 1.45; word-break: break-all; }
+        .cand-tag { display: inline-block; margin-left: 6px; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; vertical-align: 2px; }
+        .cand-tag.good { background: #E1F5F2; color: #117D76; }
+        .cand-tag.mid { background: #FFF0E0; color: #C25A1E; }
+        .cand-tag.low { background: #F4EFEA; color: #9B8A7C; }
+        .cand-score { flex: none; text-align: right; line-height: 1.1; }
+        .cand-score b { display: block; font-size: 22px; font-weight: 900; color: #FF5A1F; }
+        .cand-score span { font-size: 10.5px; color: #A39283; }
+        .cand-meta { margin-top: 4px; font-size: 12px; color: #97877A; }
+        .cand-note { margin-top: 4px; font-size: 12px; color: #6B5B4D; }
+        .cand-metrics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .cand-metrics span { font-size: 11px; color: #7A6858; background: #FBF4ED; padding: 3px 8px; border-radius: 999px; }
+        .cand-lines { margin-top: 8px; }
+        .cand-lines div { font-size: 12.5px; color: #4E4035; line-height: 1.6; }
+        .cand-lines .warn { color: #C0392B; }
+        .cand-del { margin-top: 8px; border: 0; background: none; color: #C9A99B; font-size: 12px; padding: 2px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+        .preset-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+        .preset-row + .preset-row { border-top: 1px dashed #F3E5D7; }
+        .preset-info { flex: 1; min-width: 0; }
+        .preset-info b { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.4; word-break: break-all; }
+        .preset-info span { display: block; font-size: 11.5px; color: #97877A; margin-top: 1px; }
+        .preset-add { flex: none; border: 1.5px solid #FFD6BE; background: #FFF4EC; color: #E8501A; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+
+        /* ===== 通勤距离 & 费用估算 ===== */
+        .commute { margin-top: 9px; padding: 9px 11px; background: #FBF6F0; border: 1px solid #F5E9DC; border-radius: 12px; }
+        .commute-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 11.5px; color: #8D7C6E; }
+        .commute-head b { font-size: 12px; font-weight: 800; color: #4E4035; }
+        .commute-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .commute-modes span { font-size: 11.5px; color: #5B4A3C; background: #fff; border: 1px solid #F2E4D6; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+        .commute-modes b { color: #E8501A; font-weight: 800; }
+        .commute-group { margin-top: 6px; font-size: 11.5px; color: #7A6858; line-height: 1.55; }
+        .commute-none { font-size: 11.5px; color: #A39283; background: #FAF6F1; border-style: dashed; }
+        .pick-commute { margin: 8px 0 0; padding: 8px 11px; background: rgba(255,255,255,.72); border-radius: 10px; font-size: 12.5px; color: #4E4035; line-height: 1.6; }
+        .pick-commute b { color: #C25A1E; }
+        .foot-note-commute { text-align: left; line-height: 1.7; max-width: 800px; margin: 0 auto; padding-top: 2px; }
+
+        .act-list { display: flex; flex-direction: column; gap: 8px; }
+        .act { display: flex; gap: 10px; align-items: flex-start; background: #FFF9F3; border: 1px solid #F6EBDF; border-radius: 14px; padding: 10px 12px; }
+        .act-emoji { font-size: 22px; line-height: 1.2; flex: none; }
+        .act b { font-size: 14px; }
+        .act p { margin: 2px 0 0; font-size: 12px; color: #97877A; }
+
+        /* ===== 选店双模式：按菜系 / 按想吃的菜 ===== */
+        .pick-mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 14px; }
+        .pick-mode { text-align: left; border: 1.5px solid #F2E2D3; background: #fff; border-radius: 16px; padding: 11px 13px; cursor: pointer; font-family: inherit; color: #5B4A3C; }
+        .pick-mode b { display: block; font-size: 14.5px; font-weight: 800; color: #2B211A; }
+        .pick-mode span { display: block; font-size: 11.5px; color: #97877A; margin-top: 2px; line-height: 1.4; }
+        .pick-mode.on { border-color: #FF7A45; background: #FFF4EC; box-shadow: 0 4px 12px rgba(255,90,31,.12); }
+        .pick-mode.on b { color: #D9480F; }
+        .dish-hot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; color: #8D7C6E; }
+        .dish-mini { border: 1px solid #FFD6BE; background: #FFF4EC; color: #C25A1E; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+        .dish-mini.on { background: #FF5A1F; border-color: #FF5A1F; color: #fff; }
+        .dish-chips { margin-top: 10px; }
+        .dish-hit { margin-top: 7px; padding: 6px 9px; background: #FFF6EE; border: 1px dashed #FFD2B5; border-radius: 10px; font-size: 12px; color: #7A4A25; line-height: 1.5; }
+        .dish-hit b { color: #D9480F; }
+        .dish-empty { text-align: center; padding: 22px 10px 8px; }
+        .dish-empty .empty-emoji { font-size: 34px; }
+        .dish-empty h3 { margin: 6px 0; font-size: 15.5px; }
+        .dish-empty p { margin: 0; font-size: 12.5px; color: #97877A; line-height: 1.6; }
+
+        /* ===== 精细化：店铺档案 / 招牌菜 / 搜索 ===== */
+        .cand-facts { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 12px; color: #6B5B4D; }
+        .cand-facts span { white-space: nowrap; }
+        .cand-facts .stars { color: #D97706; font-weight: 700; }
+        .cand-specials { margin-top: 8px; font-size: 12px; color: #7C6A5B; line-height: 1.8; }
+        .sp-tag { display: inline-block; margin: 2px 4px 2px 0; padding: 1px 8px; border-radius: 999px; background: #FFF1E6; color: #8A4B1F; font-size: 11.5px; }
+        .sp-tag.hit { background: #FFE1CC; color: #C2410C; font-weight: 800; box-shadow: inset 0 0 0 1px #FFB58A; }
+        .cand-deals { margin-top: 6px; font-size: 12px; color: #7C6A5B; line-height: 1.6; }
+        .cand-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+        .ctag { padding: 1px 8px; border-radius: 999px; background: #F5F0EA; color: #7C6A5B; font-size: 11px; }
+        .dish-search { display: flex; gap: 6px; margin-top: 10px; }
+        .dish-search input { flex: 1; min-width: 0; border: 1.5px solid #EADBCB; border-radius: 12px; padding: 9px 12px; font-size: 13.5px; font-family: inherit; color: #2B211A; background: #fff; outline: none; }
+        .dish-search input:focus { border-color: #FF7A45; }
+        .dish-search-clear { border: none; background: #F5EDE4; color: #8D7C6E; border-radius: 10px; padding: 0 12px; font-size: 16px; cursor: pointer; display: none; }
+        .dish-search-clear.show { display: block; }
+        .dish-query-echo { color: #D9480F; }
+        .sub-filter { margin-top: 12px; padding: 10px 12px; background: #FFF9F4; border: 1px solid #F7E3D3; border-radius: 12px; }
+        .sub-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .sub-row + .sub-row { margin-top: 8px; }
+        .sub-label { font-size: 12px; font-weight: 700; color: #8A4B1F; }
+        .sub-chip { border: 1px solid #EADBCB; background: #fff; color: #5B4A3C; font-size: 12px; padding: 4px 10px; border-radius: 999px; cursor: pointer; font-family: inherit; }
+        .sub-chip i { font-style: normal; color: #B49B86; margin-left: 2px; font-size: 11px; }
+        .sub-chip.on { background: #FF5A1F; border-color: #FF5A1F; color: #fff; }
+        .sub-chip.on i { color: #FFE1D2; }
+        .sub-note { margin-top: 8px; font-size: 12px; color: #D9480F; font-weight: 700; }
+        .cand-facets { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: #6B5B4D; align-items: center; }
+        .cand-facets b { color: #8A4B1F; font-weight: 700; }
+        .ftag { display: inline-block; margin: 2px 4px 2px 0; padding: 1px 8px; border-radius: 999px; background: #F3F7FF; color: #33518A; font-size: 11.5px; }
+        .ftag.hit { background: #FFE1CC; color: #C2410C; font-weight: 800; box-shadow: inset 0 0 0 1px #FFB58A; }
+        /* ===== 拍板器 & 人均总账 ===== */
+        .decider { margin-bottom: 14px; padding: 12px 14px; background: linear-gradient(135deg, #FFF4EA, #FFF9F4); border: 1px solid #F7DCC7; border-radius: 16px; }
+        .decider-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .decider-head b { font-size: 14.5px; color: #7A3E12; }
+        .decider-sub { display: block; font-size: 12px; color: #9A7B63; margin-top: 2px; }
+        .decider-out { margin-top: 10px; }
+        .decider-out:empty { display: none; }
+        .decider-result { background: #fff; border: 1px solid #FFD3B0; border-radius: 12px; padding: 10px 12px; }
+        .decider-line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+        .decider-line b { font-size: 15px; color: #2E2218; }
+        .decider-score { font-size: 12px; color: #C2410C; font-weight: 700; }
+        .decider-meta { font-size: 12.5px; color: #6B5B4D; margin-top: 4px; line-height: 1.6; }
+        .decider-reason { font-size: 12.5px; color: #5B6B4A; margin-top: 2px; }
+        .decider-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+        .decider-btn { border: 1px solid #F0C9A8; background: #FFF7F0; color: #B4470F; font-size: 12.5px; padding: 5px 12px; border-radius: 999px; cursor: pointer; font-family: inherit; }
+        .decider-btn.primary { background: #FF5A1F; border-color: #FF5A1F; color: #fff; font-weight: 700; }
+        .decider-picked { font-size: 12.5px; color: #2F6B2F; background: #F0FAF0; border: 1px dashed #A9D8A9; border-radius: 10px; padding: 6px 10px; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .decider-picked button { border: none; background: none; color: #B4470F; text-decoration: underline; cursor: pointer; font-size: 12px; font-family: inherit; padding: 0; }
+        .cand-cost { margin-top: 6px; font-size: 12.5px; color: #6B5B4D; }
+        .cand-cost b { color: #8A4B1F; }
+        .pick-result-cost { font-size: 13px; color: #7A3E12; font-weight: 700; margin-top: 4px; }
+
+        /* ===== 主控制台 & 邀请 ===== */
+        .invite-banner { margin: 0 0 14px; padding: 11px 14px; background: #FFF4E8; border: 1px solid #FFCFA8; border-radius: 14px; font-size: 13px; color: #8A4B1F; line-height: 1.6; }
+        .invite-banner b { color: #C2410C; }
+        .host-title-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .host-title-row .input { flex: 1 1 170px; }
+        .host-title-row .btn { margin: 0; }
+        .host-goal { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-radius: 14px; background: #FFF9F4; border: 1px solid #F3E0CF; margin-bottom: 12px; }
+        .host-goal b { font-size: 14px; color: #7A3E12; display: block; }
+        .host-goal span { font-size: 12.5px; color: #8B7563; }
+        .prog-track { height: 10px; background: #F3E7DA; border-radius: 99px; overflow: hidden; margin: 4px 0 8px; }
+        .prog-fill { height: 100%; background: linear-gradient(90deg, #FF9A5C, #FF5A1F); border-radius: 99px; }
+        .person-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .person-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: 12px; border: 1px solid transparent; }
+        .person-chip.ok { background: #ECF8EC; color: #2F6B2F; border-color: #B9E0B9; }
+        .person-chip.todo { background: #FFF1E8; color: #B4470F; border-color: #FFC9A6; }
+        .person-chip.extra { background: #F3F0FF; color: #5B4BA8; border-color: #D8D0F5; }
+        .host-invite-box { margin-top: 10px; padding: 10px 12px; background: #FFF9F4; border: 1px dashed #F0CFB0; border-radius: 12px; font-size: 12.5px; color: #6B5B4D; line-height: 1.7; white-space: pre-wrap; word-break: break-all; }
+        .host-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .host-actions .btn { margin: 0; }
+        .host-import-res { margin-top: 10px; font-size: 12.5px; color: #2F6B2F; line-height: 1.6; }
+        .host-import-res.bad { color: #B4470F; }
+        .top3-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed #F1E3D6; font-size: 13px; }
+        .top3-row:last-child { border-bottom: 0; }
+        .top3-row .rk { width: 22px; height: 22px; border-radius: 50%; background: #FFF1E8; color: #C2410C; font-weight: 800; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+        .top3-row .nm { flex: 1; min-width: 0; font-weight: 600; color: #2E2218; }
+        .top3-row .nm .cand-tag { margin-left: 6px; }
+        .top3-row .sc { font-weight: 800; color: #D9480F; }
+        .host-note { font-size: 12px; color: #9B8A7C; margin-top: 6px; line-height: 1.6; }
+
+        /* ===== 精细登记向导 ===== */
+        .wiz-wrap { max-width: 720px; margin: 0 auto; }
+        .wiz-steps { display: flex; gap: 4px; margin: 4px 0 14px; }
+        .wiz-step { flex: 1; border: 0; background: transparent; font-family: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0; color: #B3A396; }
+        .wiz-step i { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12.5px; font-weight: 800; background: #F6EDE4; color: #A39283; transition: all .15s ease; }
+        .wiz-step span { font-size: 11px; line-height: 1.2; white-space: nowrap; }
+        .wiz-step.done i { background: #FFE3D1; color: #D9480F; }
+        .wiz-step.done span { color: #B4530F; }
+        .wiz-step.on i { background: linear-gradient(135deg, #FF7A45, #FF5A1F); color: #fff; box-shadow: 0 4px 10px rgba(255,90,31,.28); transform: scale(1.08); }
+        .wiz-step.on span { color: #FF5A1F; font-weight: 700; }
+        .wiz-card { padding: 18px 16px 16px; }
+        .wiz-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px dashed #F3E5D7; }
+        .wiz-emoji { width: 40px; height: 40px; border-radius: 13px; background: #FFF0E6; display: grid; place-items: center; font-size: 21px; flex: none; }
+        .wiz-head h2 { margin: 0; font-size: 18px; font-weight: 900; line-height: 1.3; }
+        .wiz-head p { margin: 3px 0 0; font-size: 12.5px; color: #97877A; line-height: 1.5; }
+        .wiz-count { font-weight: 400; color: #B4530F; font-size: 12px; }
+        .dish-sub { margin: 12px 0 8px; font-size: 12.5px; font-weight: 700; color: #7A6A5C; }
+        .must-box { margin-top: 12px; padding: 11px 12px; background: #FFFBF3; border: 1px dashed #F3D49A; border-radius: 14px; }
+        .must-box .mh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 700; color: #7A4A12; margin-bottom: 8px; }
+        .must-box .mh small { font-weight: 400; color: #A39283; font-size: 11.5px; flex: none; }
+        .must-chip { border-color: #F0D9AE; }
+        .must-chip.on { background: linear-gradient(135deg, #FFB03A, #FF8A00); border-color: transparent; color: #fff; box-shadow: 0 5px 12px rgba(255,150,20,.28); }
+        .must-chip.on::before { content: "★ "; font-size: 11px; }
+        .wiz-hint { font-size: 12px; color: #B3A396; padding: 2px 0; }
+        .budget-inline { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+        .budget-inline .money-wrap { position: relative; flex: 1 1 200px; }
+        .budget-inline .money-wrap::before { content: "¥"; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #B4530F; font-weight: 800; font-size: 15px; pointer-events: none; }
+        .budget-inline .input { padding-left: 32px; }
+        .budget-inline small { font-size: 12px; color: #A39283; flex: none; }
+        .wiz-nav { display: flex; gap: 10px; margin-top: 16px; }
+        .wiz-nav .btn { margin: 0; }
+        .wiz-nav .btn-ghost { flex: none; padding-left: 18px; padding-right: 18px; }
+        .wiz-nav .btn-primary { flex: 1; }
+        .reg-preview { background: #FFF9F4; border: 1px solid #F5E3D0; border-radius: 16px; padding: 13px 14px; margin-top: 6px; }
+        .reg-preview h4 { margin: 0 0 8px; font-size: 13px; color: #8A4B1F; font-weight: 800; }
+        .rp-row { display: flex; gap: 8px; font-size: 12.5px; line-height: 1.6; padding: 3px 0; }
+        .rp-row b { flex: none; width: 78px; color: #A39283; font-weight: 500; }
+        .rp-row span { flex: 1; min-width: 0; color: #4E4035; word-break: break-word; }
+        .rp-row span em { font-style: normal; color: #FF5A1F; font-weight: 700; }
+        .tag.must { background: #FFF3D6; color: #9A5B00; font-weight: 700; }
+        .must-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #F3E5D7; }
+        .must-line:last-child { border-bottom: 0; }
+        .must-line b { font-size: 13.5px; color: #7A4A12; }
+        .must-line span { font-size: 12px; color: #97877A; text-align: right; flex: 1; min-width: 0; word-break: break-all; }
+        .page-head p em { font-style: normal; color: #FF5A1F; font-weight: 700; }
+
+        /* ===== 底部导航 ===== */
+        .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; padding: 8px 16px calc(10px + env(safe-area-inset-bottom)); display: flex; justify-content: center; pointer-events: none; }
+        .tabbar-inner { pointer-events: auto; width: 100%; max-width: 488px; background: rgba(255,255,255,.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid #F2E2D3; border-radius: 22px; box-shadow: 0 10px 30px rgba(150,90,40,.16); display: flex; padding: 6px; }
+        .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 0 6px; border-radius: 16px; color: #9B8A7C; font-size: 11px; font-weight: 600; text-decoration: none; transition: background .15s ease, color .15s ease; }
+        .tab .ti { font-size: 19px; line-height: 1.15; }
+        .tab.active { color: #FF5A1F; background: #FFF1E8; }
+
+        #toast { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translate(-50%, 12px); background: rgba(43,33,26,.92); color: #fff; padding: 11px 18px; border-radius: 14px; font-size: 13.5px; font-weight: 500; opacity: 0; pointer-events: none; transition: all .25s ease; z-index: 99; max-width: 86vw; text-align: center; line-height: 1.45; }
+        #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+        /* ===== 电脑端适配 ===== */
+        .nav-brand { display: none; }
+        .pick-link { margin-bottom: 14px; }
+        .tools-btn-row { margin-top: 10px; }
+
+        @media (min-width: 960px) {
+            .app { max-width: 1120px; padding: 0 32px 72px; }
+
+            /* 顶部导航 */
+            .tabbar { position: sticky; top: 0; bottom: auto; z-index: 60; display: block; padding: 12px 32px; background: rgba(255,248,240,.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(240,222,205,.75); pointer-events: auto; }
+            .tabbar-inner { max-width: 1120px; margin: 0 auto; padding: 0; gap: 4px; align-items: center; background: transparent; border: 0; box-shadow: none; }
+            .nav-brand { display: flex; align-items: center; gap: 8px; margin-right: auto; font-size: 19px; font-weight: 900; letter-spacing: .5px; text-decoration: none; color: #2B211A; }
+            .tab { flex: none; flex-direction: row; gap: 6px; padding: 9px 18px; border-radius: 12px; font-size: 14px; }
+            .tab .ti { font-size: 16px; }
+
+            /* 页头 */
+            .page-head { padding: 32px 2px 22px; }
+            .page-head h1 { font-size: 32px; }
+            .page-head p { font-size: 14.5px; }
+
+            /* 首页 */
+            .brand { display: none; }
+            .hero { padding: 44px 46px 38px; border-radius: 30px; }
+            .hero h2 { font-size: 46px; margin: 18px 0 12px; }
+            .hero p { font-size: 16px; max-width: 520px; }
+            .hero::after { font-size: 250px; right: 30px; bottom: -74px; opacity: .16; }
+            .hero-stats { margin-top: 30px; gap: 14px; }
+            .hero-stat { padding: 12px 24px; font-size: 13px; border-radius: 16px; }
+            .hero-stat b { font-size: 28px; }
+            .me-banner { margin-top: 18px; padding: 14px 20px; }
+            .section-gap { height: 22px; }
+            .action-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+            .action-grid .action-card { margin-bottom: 0; padding: 18px; }
+            .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+            .steps li { flex-direction: column; gap: 10px; padding: 16px; background: #FFF9F3; border: 1px solid #F6EBDF; border-radius: 16px; }
+            .steps li + li { border-top: 1px solid #F6EBDF; }
+            .step-no { width: 28px; height: 28px; font-size: 13px; }
+            .foot-note { font-size: 12.5px; padding-top: 16px; }
+
+            /* 登记页 */
+            .reg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+            .reg-grid .card { margin-bottom: 0; }
+            .reg-grid .card + .card { margin-top: 20px; }
+            #btn-submit { display: flex; max-width: 340px; margin: 22px auto 0; }
+
+            /* 名片页 */
+            .done-grid { display: grid; grid-template-columns: 1.02fr .98fr; gap: 28px; align-items: start; }
+            .done-left .success-head { text-align: left; padding: 16px 0 0; }
+            .done-left .success-badge { margin: 0 0 14px; }
+            .done-left .success-head h1 { font-size: 30px; }
+            .done-right { padding-top: 16px; }
+            .done-right .card { margin-bottom: 16px; }
+            .idcard { padding: 26px; margin-top: 18px; }
+            .btn-row { gap: 12px; }
+
+            /* 汇总页 */
+            .stat-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+            .stat-tile { padding: 16px 18px; }
+            .stat-tile b { font-size: 26px; }
+            .stat-tile b.small { font-size: 18px; }
+            .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+            .dash-grid .card { margin-bottom: 0; }
+            .pick-link { display: flex; max-width: 340px; margin: 14px auto 16px; }
+            .member-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+            .member { padding: 14px 16px; background: #FFFBF7; border: 1px solid #F6EBDF; border-radius: 16px; }
+            .member + .member { border-top: 1px solid #F6EBDF; }
+            .member:first-of-type { padding-top: 14px; }
+            .tools-cols { display: grid; grid-template-columns: 1.08fr .92fr; gap: 22px; align-items: start; }
+            .tools-cols .tools-btn-row { margin-top: 0; }
+            .tools-cols .text-danger { margin-top: 16px; }
+
+            /* 主控台 */
+            .host-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+            .host-grid .card { margin-bottom: 14px; }
+
+            /* 选店助手 */
+            .pick-grid { display: grid; grid-template-columns: 1.06fr .94fr; gap: 20px; align-items: start; }
+            .pick-grid .card { margin-bottom: 16px; }
+            .pick-result-main h2 { font-size: 24px; }
+            .score-ring { width: 76px; height: 76px; }
+            .score-ring b { font-size: 26px; }
+            .cand { padding: 16px 0; }
+            .cand-title { font-size: 16px; }
+            .empty-card { padding: 46px 30px; }
+            .act { padding: 12px 14px; }
+
+            #toast { bottom: 40px; }
+        }
+</style>
+</head>
+<body>
+<nav class="tabbar" aria-label="主导航">
+    <div class="tabbar-inner">
+        <a class="nav-brand" href="#/home">🍜 聚餐小助手</a>
+        <a class="tab" data-tab="home" href="#/home"><span class="ti">🏠</span><span>首页</span></a>
+        <a class="tab" data-tab="register" href="#/register"><span class="ti">📝</span><span>登记</span></a>
+        <a class="tab" data-tab="host" href="#/host"><span class="ti">🖥️</span><span>主控台</span></a>
+        <a class="tab" data-tab="pick" href="#/pick"><span class="ti">🎯</span><span>挑选</span></a>
+    </div>
+</nav>
+<div class="app">
+    <main id="view"></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+    'use strict';
+
+    /* ================= 基础数据 ================= */
+    var KEY = 'canju_roster_v1';
+    var ME_KEY = 'canju_me_v1';
+
+    var SPICES = ['不辣', '微辣', '中辣', '特辣', '都行'];
+    var LIGHTS = ['清淡', '适中', '重口', '都行'];
+    var MAS = ['能接受麻', '不太能接受麻', '都行'];
+    var CUISINES = ['火锅', '烧烤', '川湘菜', '粤菜', '江浙菜', '西北面食', '东北菜', '日韩料理', '西餐', '自助餐', '融合菜', '家常菜', '小吃快餐', '素食轻食', '甜品饮品'];
+    var DISH_GROUPS = [
+        { t: '🥩 硬菜 / 肉禽河鲜', items: ['铁锅炖', '鸡（大盘鸡/黄焖鸡）', '鸭（烤鸭/啤酒鸭）', '鹅（烧鹅/鹅块）', '鱼（烤鱼/酸菜鱼）', '虾蟹 / 小龙虾', '牛羊肉', '排骨 / 猪蹄', '烤串'] },
+        { t: '🍜 主食 / 小吃', items: ['串串 / 麻辣烫', '麻辣香锅', '水饺 / 包子', '烩面 / 面条', '米线 / 螺蛳粉', '炸鸡 / 汉堡', '披萨'] },
+        { t: '🥗 家常 / 其他', items: ['家常炒菜', '寿司 / 日料', '轻食沙拉', '甜品 / 奶茶'] }
+    ];
+    var DISHES = [].concat.apply([], DISH_GROUPS.map(function (g) { return g.items; }));
+    var DISH_EXTRA = ['火锅', '烤肉', '自助餐', '融合菜']; // 只用于「按想吃的菜推荐」的筛选：火锅 / 烤肉 / 自助餐 / 融合菜是菜系或业态级标签，不在登记选项里
+    var ALLERGENS = ['花生', '坚果', '海鲜', '芒果', '牛奶 / 乳制品', '鸡蛋', '麸质 / 面食', '大豆', '芝麻'];
+    var AVOIDS = ['不吃辣', '不吃香菜', '不吃葱', '不吃姜', '不吃蒜', '不吃韭菜', '不吃芹菜', '不吃海鲜', '不吃牛羊肉', '不吃猪肉', '不吃鸡鸭鹅', '不吃内脏', '不吃肥肉', '不吃菌菇', '不吃生冷'];
+    var DIETS = ['无特殊要求', '素食', '清真', '减脂 / 低碳', '只吃清淡'];
+    var BUDGETS = ['30元内', '30-50元', '50-80元', '80-120元', '120元以上'];
+    var BUDGET_RANGE = { '30元内': [0, 30], '30-50元': [30, 50], '50-80元': [50, 80], '80-120元': [80, 120], '120元以上': [120, 9999] };
+    var COMMUTE_OPTS = [
+        { v: 'w5', label: '🚶 步行 5 分钟内', short: '步行5分钟内', km: 0.4 },
+        { v: 'b10', label: '🚲 骑车 10 分钟内', short: '骑车10分钟内', km: 2.0 },
+        { v: 'e15', label: '🛵 电动车 15 分钟内', short: '电动车15分钟内', km: 4.5 },
+        { v: 't20', label: '🚕 打车 20 分钟内', short: '打车20分钟内', km: 8.3 },
+        { v: 'any', label: '都行，不太远就好', short: '距离都行', km: 0 }
+    ];
+    var QUEUE_OPTS = [
+        { v: 'no', label: '不排队，到店就吃', short: '不排队' },
+        { v: 'q10', label: '最多等 10 分钟', short: '最多等10分钟' },
+        { v: 'q20', label: '最多等 20 分钟', short: '最多等20分钟' },
+        { v: 'any', label: '随便等，好吃就行', short: '排队无所谓' }
+    ];
+    var AFTER_OPTS = ['回宿舍躺平', '散步 / 逛街', '桌游', 'KTV', '看电影', '打游戏 / 网吧', '剧本杀'];
+    var VIBES = ['热闹一点', '安静一点', '都行'];
+    var MAX_MUST = 3;
+
+    var pendingToast = ''; // 路由切换后要弹的提示
+
+    /* ================= 工具函数 ================= */
+    function $(sel, root) { return (root || document).querySelector(sel); }
+    function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function genId() { return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+    function toArr(x) { return Array.isArray(x) ? x.map(String) : []; }
+
+    /* 选项值 <-> 文案 */
+    function optByV(list, v) { for (var i = 0; i < list.length; i++) if (list[i].v === v) return list[i]; return null; }
+    function commuteShort(v) { var o = optByV(COMMUTE_OPTS, v); return o ? o.short : ''; }
+    function commuteLimitKm(v) { var o = optByV(COMMUTE_OPTS, v); return o ? o.km : 0; }
+    function queueShort(v) { var o = optByV(QUEUE_OPTS, v); return o ? o.short : ''; }
+    function effBudget(m) {
+        var mp = Number(m && m.maxPrice) || 0;
+        if (mp > 0) return mp;
+        return parseBudgetMax(m && m.budget);
+    }
+    function budgetText(m) {
+        var b = (m && m.budget) || '';
+        var mp = Number(m && m.maxPrice) || 0;
+        return mp > 0 ? b + '（上限 ¥' + mp + '）' : b;
+    }
+
+    /* 统一成员结构：老版本登记（缺新字段 / 旧版「海鲜过敏」「素食」等写在 avoid 里）自动迁移 */
+    function normalizeMember(m) {
+        if (!m) return m;
+        m.cuisines = toArr(m.cuisines);
+        m.dishes = toArr(m.dishes);
+        m.must = toArr(m.must).filter(function (d) { return m.dishes.indexOf(d) > -1; });
+        m.allergy = toArr(m.allergy);
+        m.diet = String(m.diet || '无特殊要求');
+        if (DIETS.indexOf(m.diet) < 0) m.diet = '无特殊要求';
+        var legacyAll = { '海鲜过敏': '海鲜', '花生过敏': '花生', '乳糖不耐': '牛奶 / 乳制品' };
+        var av = [];
+        toArr(m.avoid).forEach(function (a) {
+            if (legacyAll[a]) { if (m.allergy.indexOf(legacyAll[a]) < 0) m.allergy.push(legacyAll[a]); }
+            else if (a === '素食') { if (m.diet === '无特殊要求') m.diet = '素食'; }
+            else av.push(a);
+        });
+        m.avoid = av;
+        m.light = m.light || '都行';
+        m.ma = m.ma || '都行';
+        m.vibe = m.vibe || '都行';
+        m.dishNote = m.dishNote || '';
+        m.avoidNote = m.avoidNote || '';
+        m.cls = m.cls || '';
+        m.from = m.from || '';
+        m.maxPrice = Number(m.maxPrice) || 0;
+        m.commute = m.commute || '';
+        m.queue = m.queue || '';
+        m.after = toArr(m.after);
+        return m;
+    }
+
+    function loadRoster() {
+        try {
+            var a = JSON.parse(localStorage.getItem(KEY) || '[]');
+            return Array.isArray(a) ? a.map(normalizeMember) : [];
+        } catch (e) { return []; }
+    }
+    function saveRoster(r) {
+        try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {}
+    }
+
+    function upsertMember(m) {
+        var r = loadRoster();
+        var i = -1;
+        if (m.id) i = r.findIndex(function (x) { return x.id === m.id; });
+        if (i < 0) i = r.findIndex(function (x) { return x.name === m.name; });
+        if (i > -1) {
+            m.id = r[i].id;
+            r[i] = m;
+            saveRoster(r);
+            return { id: m.id, updated: true };
+        }
+        if (!m.id) m.id = genId();
+        r.push(m);
+        saveRoster(r);
+        return { id: m.id, updated: false };
+    }
+
+    function utf8ToB64(str) {
+        var bytes = new TextEncoder().encode(str);
+        var bin = '';
+        for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function b64ToUtf8(str) {
+        str = str.replace(/-/g, '+').replace(/_/g, '/');
+        while (str.length % 4) str += '=';
+        var bin = atob(str);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+    }
+
+    function encCode(m) {
+        var slim = {
+            n: m.name, c: m.cls || '', s: m.spice, l: m.light || '都行',
+            cu: m.cuisines || [], di: m.dishes || [], dn: m.dishNote || '',
+            av: m.avoid || [], an: m.avoidNote || '',
+            b: m.budget, v: m.vibe || '都行', t: m.ts || Date.now()
+        };
+        /* 精细字段：为空就用默认值，不写进码里，回执不至于太长 */
+        if (m.must && m.must.length) slim.mu = m.must;
+        if (m.allergy && m.allergy.length) slim.al = m.allergy;
+        if (m.diet && m.diet !== '无特殊要求') slim.dt = m.diet;
+        if (m.ma && m.ma !== '都行') slim.ma = m.ma;
+        if (m.from) slim.fr = m.from;
+        if (m.maxPrice) slim.mp = m.maxPrice;
+        if (m.commute) slim.cm = m.commute;
+        if (m.queue) slim.qu = m.queue;
+        if (m.after && m.after.length) slim.af = m.after;
+        return 'FJ1.' + utf8ToB64(JSON.stringify(slim));
+    }
+
+    function decCode(code) {
+        var match = String(code || '').match(/FJ1\.[A-Za-z0-9\-_]+/);
+        if (!match) return null;
+        try {
+            var s = JSON.parse(b64ToUtf8(match[0].slice(4)));
+            if (!s || !s.n || !s.s || !s.b) return null;
+            return normalizeMember({
+                id: '',
+                name: String(s.n).slice(0, 20),
+                cls: String(s.c || '').slice(0, 30),
+                from: String(s.fr || '').slice(0, 20),
+                spice: String(s.s),
+                light: String(s.l || '都行'),
+                ma: String(s.ma || '都行'),
+                cuisines: Array.isArray(s.cu) ? s.cu.map(String) : [],
+                dishes: Array.isArray(s.di) ? s.di.map(String) : [],
+                must: Array.isArray(s.mu) ? s.mu.map(String) : [],
+                dishNote: String(s.dn || '').slice(0, 40),
+                allergy: Array.isArray(s.al) ? s.al.map(String) : [],
+                avoid: Array.isArray(s.av) ? s.av.map(String) : [],
+                diet: String(s.dt || '无特殊要求'),
+                avoidNote: String(s.an || '').slice(0, 60),
+                budget: String(s.b),
+                maxPrice: Number(s.mp) || 0,
+                commute: String(s.cm || ''),
+                queue: String(s.qu || ''),
+                vibe: String(s.v || '都行'),
+                after: Array.isArray(s.af) ? s.af.map(String) : [],
+                ts: Number(s.t) || Date.now()
+            });
+        } catch (e) { return null; }
+    }
+
+    /* ================= 主控制台：局名 / 邀请 / 应到名单 ================= */
+    var EVENT_KEY = 'canju_event_v1';
+    var INVITE_KEY = 'canju_invite_v1';
+    var EXPECT_KEY = 'canju_expected_v1';
+    var lastImport = null; // 本次会话最近一次导入结果（新增/更新/无效 + 名字），只用于主控台回显
+
+    /* 邀请码 FJ2.xxx：只带局名 + 组织者称呼，不是登记数据 */
+    function encInvite(inv) {
+        return 'FJ2.' + utf8ToB64(JSON.stringify({
+            t: String((inv && inv.title) || '').slice(0, 30),
+            h: String((inv && inv.host) || '').slice(0, 12)
+        }));
+    }
+    function decInvite(code) {
+        var match = String(code || '').match(/FJ2\.[A-Za-z0-9\-_]+/);
+        if (!match) return null;
+        try {
+            var o = JSON.parse(b64ToUtf8(match[0].slice(4)));
+            if (!o || !o.t) return null;
+            return { title: String(o.t).slice(0, 30), host: String(o.h || '').slice(0, 12), ts: Date.now() };
+        } catch (e) { return null; }
+    }
+    function loadInvite() {
+        try { var o = JSON.parse(localStorage.getItem(INVITE_KEY) || 'null'); return (o && o.title) ? o : null; } catch (e) { return null; }
+    }
+    function saveInvite(inv) {
+        try {
+            if (inv) localStorage.setItem(INVITE_KEY, JSON.stringify(inv));
+            else localStorage.removeItem(INVITE_KEY);
+        } catch (e) {}
+    }
+    function loadEvent() {
+        try {
+            var o = JSON.parse(localStorage.getItem(EVENT_KEY) || 'null');
+            return { title: (o && o.title) || '周末聚餐', host: (o && o.host) || '' };
+        } catch (e) { return { title: '周末聚餐', host: '' }; }
+    }
+    function saveEvent(ev) {
+        try { localStorage.setItem(EVENT_KEY, JSON.stringify(ev)); } catch (e) {}
+    }
+    function loadExpected() {
+        try {
+            var a = JSON.parse(localStorage.getItem(EXPECT_KEY) || '[]');
+            return Array.isArray(a) ? a.map(String) : [];
+        } catch (e) { return []; }
+    }
+    function saveExpected(a) {
+        try { localStorage.setItem(EXPECT_KEY, JSON.stringify(a)); } catch (e) {}
+    }
+    function splitNames(s) {
+        var out = [];
+        String(s || '').split(/[\s,，、;；]+/).forEach(function (x) {
+            x = x.trim();
+            if (x && out.indexOf(x) < 0) out.push(x);
+        });
+        return out.slice(0, 60);
+    }
+    function inviteLinkOf(ev) {
+        return location.href.split('#')[0] + '#/register?inv=' + encInvite(ev);
+    }
+    function inviteTextOf(ev) {
+        return '🍜【' + ev.title + '】口味登记开始啦\n' +
+            (ev.host ? '组织者：' + ev.host + '\n' : '') +
+            '花 1 分钟点开填一下（5 步精细登记）：口味、必吃菜、过敏、预算、通勤，我来汇总选店👇\n' + inviteLinkOf(ev) + '\n' +
+            '填完点「一键复制回执」发回群里就行';
+    }
+
+    /* ================= 选店助手数据 ================= */
+    var CAND_KEY = 'canju_candidates_v1';
+    var CAND_SPICES = ['辣度可调/有不辣', '微辣为主', '中辣重辣为主'];
+
+    /* 郑东校区周边真实餐厅，信息来自抖音生活服务公开商家页（2026-12-26 查询，评分 / 团购 / 营业时间以平台实时为准）
+       light：口味画像（清淡友好 / 适中 / 重口友好）；specials：具体招牌菜（n 菜名，c 对应菜品标签，d 说明） */
+    var PRESET_CANDIDATES = [
+        { key: 'zhenbaiwei', name: '臻百味饭店(财大毓苑社区东南商业街店)', cuisine: '家常菜', price: 36, spice: '辣度可调/有不辣', distKm: 0.57, area: '距郑东校区约 570m', light: '适中',
+          rating: null, reviewsText: '4 条评价（新店）', hours: '', tags: [],
+          deals: [{ n: '固始鹅块 4 人餐', p: 132 }, { n: '北京烤鸭 4 人餐', p: 132 }],
+          note: '固始鹅块、北京烤鸭，也有火锅；离学校最近；新店开业有 4 人餐团购',
+          dishTags: ['鹅（烧鹅/鹅块）', '鸭（烤鸭/啤酒鸭）', '火锅', '家常炒菜'],
+          dishInfo: { '鹅（烧鹅/鹅块）': '固始鹅块', '鸭（烤鸭/啤酒鸭）': '北京烤鸭', '火锅': '也有火锅', '家常炒菜': '家常菜' },
+          specials: [
+            { n: '固始鹅块', c: '鹅（烧鹅/鹅块）', d: '招牌，新店开业 4 人餐 ¥132' },
+            { n: '北京烤鸭', c: '鸭（烤鸭/啤酒鸭）', d: '招牌，新店开业 4 人餐 ¥132' },
+            { n: '火锅', c: '火锅', d: '也有火锅' }
+          ] },
+        { key: 'xingye', name: '星野食肆', cuisine: '日韩料理', price: 55, spice: '辣度可调/有不辣', distKm: 1.3, area: '距郑东校区约 1.3km', light: '清淡友好',
+          rating: 4.6, reviewsText: '2704 条评价', hours: '', tags: ['有包厢', '沙发位', '可带宠物'],
+          deals: [{ n: '双人餐', p: 143 }, { n: '豪华双人餐', p: 192.2 }],
+          note: '日料，评分 4.6；有小隔间，拍照出片',
+          dishTags: ['寿司 / 日料'], dishInfo: { '寿司 / 日料': '日式料理' },
+          specials: [
+            { n: '日式料理', c: '寿司 / 日料', d: '寿司、刺身等日料为主' }
+          ] },
+        { key: 'mujin', name: '沐锦佳宴', cuisine: '江浙菜', price: 70, spice: '辣度可调/有不辣', distKm: 1.4, area: '距郑东校区约 1.4km（信息产业大厦 4 楼）', light: '清淡友好',
+          rating: 4.8, reviewsText: '好评 200+ · 95%', hours: '10:00–14:00 / 17:00–21:00', tags: ['有包厢', '适合团建', '沙发位', '可堂食'],
+          deals: [{ n: '4-6 人餐', p: 192 }, { n: '10 人餐', p: 493 }, { n: '6-8 人餐', p: 592 }],
+          note: '江浙菜，评分 4.8；有大包厢，适合多人聚餐；距地铁 1/12 号线龙子湖站约 180m',
+          dishTags: ['鸭（烤鸭/啤酒鸭）', '鸡（大盘鸡/黄焖鸡）', '家常炒菜'],
+          dishInfo: { '鸭（烤鸭/啤酒鸭）': '北京酥不腻烤鸭（4-6人餐含半只）', '鸡（大盘鸡/黄焖鸡）': '沐锦烧鸡', '家常炒菜': '沐锦红烧肉等家常菜' },
+          specials: [
+            { n: '北京酥不腻烤鸭', c: '鸭（烤鸭/啤酒鸭）', d: '4-6 人餐含半只' },
+            { n: '沐锦烧鸡', c: '鸡（大盘鸡/黄焖鸡）', d: '推荐菜' },
+            { n: '沐锦红烧肉', c: '家常炒菜', d: '推荐菜' }
+          ] },
+        { key: 'zhangda', name: '学长大盘鸡(龙子湖店)', cuisine: '西北面食', price: 40, spice: '微辣为主', distKm: 1.5, area: '距郑东校区约 1.5km', light: '重口友好',
+          rating: 4.7, reviewsText: '2261 条评价', hours: '', tags: ['可堂食'],
+          deals: [{ n: '2-3 人餐', p: 63 }, { n: '3-4 人餐', p: 112 }],
+          note: '新疆大盘鸡，评分 4.7；分量大，饭点人多',
+          dishTags: ['鸡（大盘鸡/黄焖鸡）'], dishInfo: { '鸡（大盘鸡/黄焖鸡）': '新疆大盘鸡' },
+          specials: [
+            { n: '新疆大盘鸡', c: '鸡（大盘鸡/黄焖鸡）', d: '招牌，2-3 人餐 ¥63' }
+          ] },
+        { key: 'xiaorongcheng', name: '晓蓉城·放题自助火锅(时光里店)', cuisine: '火锅', price: 63, spice: '辣度可调/有不辣', distKm: 1.56, area: '距郑东校区约 1.6km（永和时光里 F4）', light: '重口友好',
+          buffetForm: '小火锅自助', focus: ['牛羊肉', '火锅涮菜', '甜品水果'],
+          rating: 4.6, reviewsText: '好评 800+ · 95%', hours: '11:00–21:30', tags: ['有包厢', '适合团建', '卡座'],
+          deals: [{ n: '单人自助', p: 83 }, { n: '工作日午市', p: 73 }, { n: '单人含锅底', p: 93 }],
+          note: '自助火锅，评分 4.6；有菌汤、红酸汤不辣锅底，鸭血不限量',
+          dishTags: ['火锅', '自助餐', '牛羊肉'],
+          dishInfo: { '火锅': '自助火锅，有菌汤、红酸汤不辣锅底', '自助餐': '放题自助火锅，全场无限畅吃', '牛羊肉': '鲜切牛肉、雪花牛上脑' },
+          specials: [
+            { n: '鲜切牛肉', c: '牛羊肉', d: '招牌，全场无限畅吃' },
+            { n: '雪花牛上脑', c: '牛羊肉', d: '' },
+            { n: '菌汤 / 红酸汤锅底', c: '火锅', d: '不辣锅底，怕辣也能吃' },
+            { n: '黑毛肚', c: '', d: '推荐菜' },
+            { n: '手打虾滑', c: '', d: '大颗粒，推荐菜' },
+            { n: '鲜鸭血', c: '', d: '不限量自助' },
+            { n: '老卤肥肠', c: '', d: '推荐菜' }
+          ] },
+        { key: 'huadiao', name: '花雕醉鸡(木华广场店)', cuisine: '川湘菜', price: 32, spice: '中辣重辣为主', distKm: 1.6, area: '距郑东校区约 1.6km', light: '重口友好',
+          rating: 4.6, reviewsText: '', hours: '', tags: [], deals: [],
+          note: '川菜，评分 4.6；辣度偏高、分量大、性价比高',
+          dishTags: ['鸡（大盘鸡/黄焖鸡）'], dishInfo: { '鸡（大盘鸡/黄焖鸡）': '花雕醉鸡' },
+          specials: [
+            { n: '花雕醉鸡', c: '鸡（大盘鸡/黄焖鸡）', d: '招牌，中辣重辣为主' }
+          ] },
+        /* —— 自助餐 / 融合餐厅（2026-12-26 抖音生活服务公开商家页补充） —— */
+        { key: 'qiaoxiangzhu', name: '俏香猪·韩式自助烤肉料理(永和时光里店)', cuisine: '烧烤', price: 67, spice: '辣度可调/有不辣', distKm: 1.58, area: '距郑东校区约 1.6km（永和时光里 4 楼）', light: '重口友好',
+          buffetForm: '烤肉自助', focus: ['牛羊肉', '烤肉食材', '甜品水果'],
+          rating: 4.4, reviewsText: '好评上千 · 95%', hours: '11:00–22:00', tags: ['商场内', '有大桌'],
+          deals: [{ n: '单人自助', p: 66.8 }, { n: '双人自助', p: 139.6 }, { n: '三人自助', p: 212.4 }],
+          note: '韩式自助烤肉，评分 4.4；原切肉现烤，酒水无限续；单人券后约 67 元',
+          dishTags: ['自助餐', '烤肉', '牛羊肉', '甜品 / 奶茶'],
+          dishInfo: { '自助餐': '韩式无限自助烤肉，酒水无限续', '烤肉': '原切梅花肉、厚切五花肉、肥牛', '牛羊肉': '肥牛、牛肋条', '甜品 / 奶茶': '芝士榴莲、水果捞、DIY 冰沙' },
+          specials: [
+            { n: '原切梅花肉', c: '烤肉', d: '' }, { n: '厚切五花肉', c: '烤肉', d: '' },
+            { n: '肥牛', c: '牛羊肉', d: '' }, { n: '牛肋条', c: '牛羊肉', d: '' },
+            { n: '芝士榴莲', c: '甜品 / 奶茶', d: '345 人推荐' }, { n: '水果捞', c: '甜品 / 奶茶', d: '305 人推荐' },
+            { n: '部队火锅', c: '', d: '240 人推荐' }, { n: '韩式拌饭 DIY', c: '', d: '170 人推荐' }
+          ] },
+        { key: 'hanfengyuan', name: '韩风源烧烤涮自助餐厅(永和时光里店)', cuisine: '烧烤', price: 74, spice: '辣度可调/有不辣', distKm: 1.61, area: '距郑东校区约 1.6km（永和时光里 5 楼）', light: '重口友好',
+          buffetForm: '烧烤涮锅自助', focus: ['牛羊肉', '海鲜', '烤肉食材', '甜品水果', '披萨主食'],
+          rating: 4.4, reviewsText: '好评上万 · 96%', hours: '周一至五 11:30–14:30、17:30–21:30；周末 11:00–22:00', tags: ['商场内'],
+          deals: [{ n: '双人餐', p: 147.8 }, { n: '三人餐', p: 224.7 }, { n: '工作日双人午市', p: 127.8 }],
+          note: '烧烤+涮锅一体的自助，评分 4.4；生蚝、红虾、甜辣牛肉、披萨和手工甜品',
+          dishTags: ['自助餐', '烤肉', '火锅', '披萨', '甜品 / 奶茶', '串串 / 麻辣烫'],
+          dishInfo: { '自助餐': '烧烤+涮锅+海鲜+甜品一体自助', '烤肉': '甜辣牛肉、五花肉、现切羊排', '火锅': '涮锅同台，还有串串香', '披萨': '披萨、蛋挞', '甜品 / 奶茶': '手工甜品、酒酿冰豆花', '串串 / 麻辣烫': '串串香' },
+          specials: [
+            { n: '甜辣牛肉', c: '牛羊肉', d: '2470 人推荐' }, { n: '现切羊排', c: '牛羊肉', d: '' },
+            { n: '生蚝', c: '', d: '个头大、当天现开' }, { n: '红虾', c: '', d: '1854 人推荐' },
+            { n: '串串香', c: '串串 / 麻辣烫', d: '2007 人推荐' }, { n: '披萨', c: '披萨', d: '1024 人推荐' },
+            { n: '蛋挞', c: '甜品 / 奶茶', d: '2007 人推荐' }, { n: '手工甜品', c: '甜品 / 奶茶', d: '酒酿冰豆花、龟苓膏' }
+          ] },
+        { key: 'mengxiaoxuan', name: '萌小旋自助小火锅(太格茂店)', cuisine: '火锅', price: 52, spice: '辣度可调/有不辣', distKm: 2.02, area: '距郑东校区约 2.0km（太格茂 6 楼）', light: '适中',
+          buffetForm: '小火锅自助', focus: ['牛羊肉', '火锅涮菜', '甜品水果', '炸物小吃'],
+          rating: 4.6, reviewsText: '好评上万 · 97%', hours: '11:00–22:00', tags: ['商场内', '一人一锅'],
+          deals: [{ n: '单人自助', p: 53.9 }, { n: '四人自助', p: 233.6 }, { n: '亲子自助', p: 83.8 }],
+          note: '自助小火锅，评分 4.6；百道菜含锅底小料饮品，水果甜品炸鸡随便吃',
+          dishTags: ['自助餐', '火锅', '炸鸡 / 汉堡', '甜品 / 奶茶'],
+          dishInfo: { '自助餐': '百道菜自助小火锅（含锅底小料饮品）', '火锅': '一人一锅，麻酱口碑好', '炸鸡 / 汉堡': '炸鸡、章鱼小丸子、小汉堡', '甜品 / 奶茶': '榴莲千层、瑞士卷、酸奶水果捞' },
+          specials: [
+            { n: '麻酱小火锅', c: '火锅', d: '一人一锅，麻酱口碑好' }, { n: '雪花肥牛', c: '牛羊肉', d: '' },
+            { n: '榴莲千层', c: '甜品 / 奶茶', d: '' }, { n: '瑞士卷', c: '甜品 / 奶茶', d: '603 人推荐' },
+            { n: '炸鸡', c: '炸鸡 / 汉堡', d: '' }, { n: '小汉堡', c: '炸鸡 / 汉堡', d: '' },
+            { n: '酸奶水果捞', c: '甜品 / 奶茶', d: '可自己 DIY' }, { n: '章鱼小丸子', c: '', d: '' }
+          ] },
+        { key: 'congguo', name: '丛果·融合小馆(郑州银泰inPARK店)', cuisine: '融合菜', price: 63, spice: '辣度可调/有不辣', distKm: 6.6, area: '距郑东校区约 6.6km（金融岛银泰 inPARK B 区 2 层）', light: '适中',
+          rating: 4.4, reviewsText: '好评 400+ · 90%', hours: '11:00–21:30', tags: ['拍照出片', '适合闺蜜 / 情侣'],
+          deals: [{ n: '双人餐', p: 92 }, { n: '生日派对餐', p: 162 }, { n: '欢聚餐', p: 262 }],
+          note: '融合菜小馆，评分 4.4；“漂亮饭”拍照出片；榴莲披萨、麻婆豆腐烧牛肉、酸菜鱼',
+          dishTags: ['融合菜', '披萨', '鱼（烤鱼/酸菜鱼）', '排骨 / 猪蹄', '牛羊肉'],
+          dishInfo: { '融合菜': '川菜+西式+创意菜融合，环境出片', '披萨': '榴莲披萨', '鱼（烤鱼/酸菜鱼）': '椒麻金汤酸菜鱼、山胡椒酸汤鱼', '排骨 / 猪蹄': '干锅猪手', '牛羊肉': '麻婆豆腐烧牛肉' },
+          specials: [
+            { n: '榴莲披萨', c: '披萨', d: '评论区点名必点' }, { n: '麻婆豆腐烧牛肉', c: '牛羊肉', d: '' },
+            { n: '椒麻金汤酸菜鱼', c: '鱼（烤鱼/酸菜鱼）', d: '' }, { n: '山胡椒酸汤鱼', c: '鱼（烤鱼/酸菜鱼）', d: '' },
+            { n: '干锅猪手', c: '排骨 / 猪蹄', d: '' }, { n: '东坡肉', c: '', d: '推荐菜' },
+            { n: '烤西兰花苔', c: '', d: '36 人推荐' }, { n: '蒜蓉粉丝虾仁', c: '', d: '' }
+          ] },
+        { key: 'laomocun', name: '烙馍村川湘菜(博雅广场店)', cuisine: '融合菜', price: 30, spice: '辣度可调/有不辣', distKm: 1.3, area: '距郑东校区约 1.3km（正商博雅广场 5 号楼 1 层）', light: '重口友好',
+          rating: 4.6, reviewsText: '好评 700+ · 96%', hours: '10:00–22:30', tags: ['现炒现做'],
+          deals: [{ n: '2-3 人餐', p: 62.8 }, { n: '5-6 人餐', p: 182 }, { n: '8-10 人餐', p: 382 }],
+          note: '平台标为融合菜：川湘小炒+豫式手工烙馍，评分 4.6；部分菜偏辣，也有不辣家常菜',
+          dishTags: ['融合菜', '排骨 / 猪蹄', '家常炒菜'],
+          dishInfo: { '融合菜': '川湘小炒 + 豫式手工烙馍', '排骨 / 猪蹄': '香排骨锅（贴玉米饼）', '家常炒菜': '京酱肉丝、外婆炒鸡蛋、脆皮茄' },
+          specials: [
+            { n: '手工烙馍', c: '', d: '108 人推荐，卷菜吃' }, { n: '京酱肉丝', c: '家常炒菜', d: '82 人推荐' },
+            { n: '外婆炒鸡蛋', c: '家常炒菜', d: '34 人推荐' }, { n: '脆皮茄', c: '家常炒菜', d: '招牌' },
+            { n: '香排骨锅', c: '排骨 / 猪蹄', d: '贴玉米饼，评论里很多人推荐' }, { n: '萝卜干炒腊肉', c: '家常炒菜', d: '' }
+          ] },
+        /* —— 更多自助形态：烤肉自助 / 日料自助 / 西餐自助（2026-12-26 抖音生活服务公开商家页补充） —— */
+        { key: 'jiangpangpang', name: '姜胖胖无限自助烤肉(龙子湖太格茂店)', cuisine: '烧烤', price: 67, spice: '辣度可调/有不辣', distKm: 2.06, area: '距郑东校区约 2.1km（太格茂 6 层 08 号）', light: '重口友好',
+          buffetForm: '烤肉自助', focus: ['牛羊肉', '烤肉食材', '甜品水果', '炸物小吃'],
+          rating: 4.5, reviewsText: '好评上千 · 96%', hours: '11:00–23:00', tags: ['商场内', '大桌', '全程帮烤'],
+          deals: [{ n: '学生自助（需学生证）', p: 56.9 }, { n: '单人自助', p: 63.9 }, { n: '双人自助', p: 133.8 }],
+          note: '韩式自助烤肉，评分 4.5；原切牛上脑、雪花牛肋条、蜂蜜芥末炸鸡、芝士玉米；学生价 56.9 元',
+          dishTags: ['自助餐', '烤肉', '牛羊肉', '火锅', '炸鸡 / 汉堡', '甜品 / 奶茶'],
+          dishInfo: { '自助餐': '韩式无限自助烤肉，含部队锅、小火锅', '烤肉': '原切梅花肉、牛五花、猪颈肉', '牛羊肉': '原切牛上脑、雪花牛肋条', '火锅': '部队锅、肥牛寿喜锅、川渝小火锅', '炸鸡 / 汉堡': '蜂蜜芥末炸鸡', '甜品 / 奶茶': '芝士玉米、半熟芝士、果味冰沙' },
+          specials: [
+            { n: '原切牛上脑', c: '牛羊肉', d: '招牌，不限量' }, { n: '雪花牛肋条', c: '牛羊肉', d: '' },
+            { n: '原切梅花肉', c: '烤肉', d: '' }, { n: '蜂蜜芥末炸鸡', c: '炸鸡 / 汉堡', d: '294 人推荐' },
+            { n: '芝士部队锅', c: '火锅', d: '197 人推荐' }, { n: '肥牛寿喜锅', c: '火锅', d: '' },
+            { n: '芝士玉米', c: '甜品 / 奶茶', d: '147 人推荐' }, { n: '果味冰沙', c: '甜品 / 奶茶', d: '' }
+          ] },
+        { key: 'buqi', name: '不七·谷神庭院料理', cuisine: '日韩料理', price: 289, spice: '辣度可调/有不辣', distKm: 3.6, area: '距郑东校区约 3.6km（楷林 IFC，金水东路地铁站旁）', light: '适中',
+          buffetForm: '日料自助', focus: ['海鲜', '牛羊肉'],
+          rating: 4.7, reviewsText: '好评上千 · 94%', hours: '11:00–14:00 / 17:30–22:00', tags: ['庭院环境', '适合约会 / 聚餐', '有包间'],
+          deals: [{ n: '单人自助（刺身·寿司·铁板烧）', p: 183 }, { n: '饕餮双人餐', p: 1514 }],
+          note: '日料放题自助，评分 4.7；刺身、寿司、铁板烧、焗蟹宝；环境是庭院风，人均偏高',
+          dishTags: ['自助餐', '寿司 / 日料', '虾蟹 / 小龙虾', '牛羊肉'],
+          dishInfo: { '自助餐': '日料放题自助：刺身、寿司、铁板烧任点', '寿司 / 日料': '刺身、鳗鱼手握、榴莲焗寿司', '虾蟹 / 小龙虾': '芝士焗蟹宝、铁板芝士明虾', '牛羊肉': '铁板黑椒牛舌粒' },
+          specials: [
+            { n: '芝士焗蟹宝', c: '虾蟹 / 小龙虾', d: '328 人推荐' }, { n: '铁板芝士明虾', c: '虾蟹 / 小龙虾', d: '302 人推荐' },
+            { n: '综合刺身', c: '', d: '三文鱼、甜虾等' }, { n: '鳗鱼手握', c: '寿司 / 日料', d: '212 人推荐' },
+            { n: '榴莲焗寿司', c: '寿司 / 日料', d: '128 人推荐' }, { n: '铁板红酒鹅肝', c: '', d: '99 人推荐' },
+            { n: '铁板黑椒牛舌粒', c: '牛羊肉', d: '' }
+          ] },
+        { key: 'woodfire', name: 'Wood&Fire意大利自助牛排烤肉披萨餐厅', cuisine: '西餐', price: 165, spice: '辣度可调/有不辣', distKm: 4.0, area: '距郑东校区约 4.0km（绿地新都会 2 层，金水东路地铁站 C 口）', light: '适中',
+          buffetForm: '西餐自助', focus: ['牛羊肉', '烤肉食材', '甜品水果', '披萨主食'],
+          rating: 4.3, reviewsText: '好评上千 · 90%', hours: '周一至五 11:00–14:30、17:30–21:30；周末 11:00–15:00、17:00–22:00', tags: ['大落地窗', '拍照出片', '适合约会 / 聚会', '有包间'],
+          deals: [{ n: '工作日午餐单人', p: 162 }, { n: '全时段单人自助', p: 172 }],
+          note: '意大利牛排·烤肉·披萨自助，评分 4.3；安格斯牛排、黑松露披萨、烟熏牛胸肉；人均偏高',
+          dishTags: ['自助餐', '披萨', '牛羊肉', '烤肉', '甜品 / 奶茶'],
+          dishInfo: { '自助餐': '西餐自助：牛排、烤肉、披萨', '披萨': '黑松露火腿蘑菇披萨、萨拉米披萨', '牛羊肉': '澳洲谷饲安格斯上脑 / 西冷 / 牛仔骨', '烤肉': '烤五花、羊肉串、烤鸡翅', '甜品 / 奶茶': '巴斯克乳酪蛋糕、烤菠萝' },
+          specials: [
+            { n: '澳洲谷饲安格斯上脑', c: '牛羊肉', d: '140 人推荐' }, { n: '烟熏慢烤牛胸肉', c: '牛羊肉', d: '' },
+            { n: '烤牛仔骨', c: '牛羊肉', d: '' }, { n: '黑松露火腿蘑菇披萨', c: '披萨', d: '122 人推荐' },
+            { n: '辣味萨拉米披萨', c: '披萨', d: '' }, { n: '黑松露奶油蘑菇汤', c: '', d: '181 人推荐' },
+            { n: '巴斯克乳酪蛋糕', c: '甜品 / 奶茶', d: '' }, { n: '烤菠萝', c: '甜品 / 奶茶', d: '' }
+          ] }
+    ];
+
+    function loadCands() {
+        try {
+            var a = JSON.parse(localStorage.getItem(CAND_KEY) || '[]');
+            return Array.isArray(a) ? a : [];
+        } catch (e) { return []; }
+    }
+    function saveCands(list) {
+        try { localStorage.setItem(CAND_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+    /* 本局拍板结果（存在本机，刷新还在；换一局或撤销就清掉） */
+    function loadDecided() {
+        try {
+            var d = JSON.parse(localStorage.getItem(DECIDED_KEY) || 'null');
+            return (d && d.name) ? d : null;
+        } catch (e) { return null; }
+    }
+    function saveDecided(d) {
+        try {
+            if (d) localStorage.setItem(DECIDED_KEY, JSON.stringify(d));
+            else localStorage.removeItem(DECIDED_KEY);
+        } catch (e) {}
+    }
+
+    /* ================= 选店双模式：按菜系 / 按想吃的菜 ================= */
+    var PICK_MODE_KEY = 'canju_pickmode_v1';
+    var DECIDED_KEY = 'canju_decided_v1';
+    var pickMode = 'cuisine';
+    try { if (localStorage.getItem(PICK_MODE_KEY) === 'dish') pickMode = 'dish'; } catch (e) {}
+    var pickDish = '';
+    var pickQuery = '';
+    /* 「自助餐」二级细分：自助的哪种形态 × 主打什么品类 */
+    var pickBuffetForm = '';
+    var pickBuffetFocus = '';
+    var BUFFET_FORMS = ['小火锅自助', '烤肉自助', '烧烤涮锅自助', '日料自助', '西餐自助'];
+    var FOCUS_OPTS = ['牛羊肉', '海鲜', '火锅涮菜', '烤肉食材', '甜品水果', '炸物小吃', '披萨主食'];
+
+    /* 从店名 / 菜系 / 备注里识别能对上 DISHES 的菜品标签（手动添加的店用） */
+    function inferDishTags(c) {
+        var text = [c.name || '', c.cuisine || '', c.note || ''].join(' ');
+        var out = [];
+        function hit(re) { return re.test(text); }
+        function add(tag) { if (out.indexOf(tag) < 0) out.push(tag); }
+        if (hit(/铁锅炖/)) add('铁锅炖');
+        if (hit(/火锅|涮锅|涮肉/)) add('火锅');
+        if (hit(/烤肉|韩式烤|炭火烤/)) add('烤肉');
+        if (hit(/自助/)) add('自助餐');
+        if (hit(/融合/)) add('融合菜');
+        if (hit(/鸡/)) add('鸡（大盘鸡/黄焖鸡）');
+        if (hit(/鸭/)) add('鸭（烤鸭/啤酒鸭）');
+        if (hit(/鹅/)) add('鹅（烧鹅/鹅块）');
+        if (hit(/鱼/)) add('鱼（烤鱼/酸菜鱼）');
+        if (hit(/小龙虾|虾|蟹/)) add('虾蟹 / 小龙虾');
+        if (hit(/牛肉|羊肉|牛上脑|肥牛|羊汤|羊排/)) add('牛羊肉');
+        if (hit(/排骨|猪蹄/)) add('排骨 / 猪蹄');
+        if (hit(/烤串|撸串|烧烤/)) add('烤串');
+        if (hit(/串串|麻辣烫|冒菜/)) add('串串 / 麻辣烫');
+        if (hit(/香锅/)) add('麻辣香锅');
+        if (hit(/饺子|水饺|包子|锅贴/)) add('水饺 / 包子');
+        if (hit(/烩面|面条|拉面|拌面|刀削面|面馆/)) add('烩面 / 面条');
+        if (hit(/米线|米粉|螺蛳粉/)) add('米线 / 螺蛳粉');
+        if (hit(/披萨|比萨/)) add('披萨');
+        if (hit(/炸鸡|汉堡/)) add('炸鸡 / 汉堡');
+        if (hit(/沙拉|轻食/)) add('轻食沙拉');
+        if (hit(/奶茶|甜品|甜点|冰粉|芋圆/)) add('甜品 / 奶茶');
+        if (hit(/日料|寿司|日本料理|日式/)) add('寿司 / 日料');
+        if (hit(/家常|炒菜|小炒/)) add('家常炒菜');
+        if (!out.length) {
+            var cmap = { '火锅': '火锅', '烧烤': '烤串', '西北面食': '烩面 / 面条', '日韩料理': '寿司 / 日料', '家常菜': '家常炒菜', '素食轻食': '轻食沙拉', '甜品饮品': '甜品 / 奶茶' };
+            if (cmap[c.cuisine]) add(cmap[c.cuisine]);
+        }
+        return out;
+    }
+
+    function presetByKey(key) {
+        for (var i = 0; i < PRESET_CANDIDATES.length; i++) if (PRESET_CANDIDATES[i].key === key) return PRESET_CANDIDATES[i];
+        return null;
+    }
+
+    /* 候选店能做的具体菜：内置店按 presetKey 直接读内置标签（内置数据更新后，旧候选也能同步）；手动添加的店用保存的标签，没有就按店名 / 菜系 / 备注认 */
+    function candDishTags(c) {
+        if (c && c.presetKey) {
+            var p = presetByKey(c.presetKey);
+            if (p && p.dishTags && p.dishTags.length) return p.dishTags;
+        }
+        if (c && Array.isArray(c.dishTags) && c.dishTags.length) return c.dishTags;
+        return inferDishTags(c || {});
+    }
+
+    function candDishInfo(c) {
+        if (c && c.presetKey) {
+            var p = presetByKey(c.presetKey);
+            if (p && p.dishInfo) return p.dishInfo;
+        }
+        if (c && c.dishInfo && typeof c.dishInfo === 'object') return c.dishInfo;
+        return {};
+    }
+
+    /* 店铺档案：口味画像 / 具体招牌菜 / 评分评价 / 营业时间 / 参考团购 / 标签（内置店按 presetKey 读最新内置数据） */
+    function presetOfCand(c) {
+        if (!c || !c.presetKey) return null;
+        return presetByKey(c.presetKey);
+    }
+    function candLight(c) {
+        var p = presetOfCand(c);
+        if (p && p.light) return p.light;
+        return (c && c.light) || '适中';
+    }
+    function candSpecials(c) {
+        var p = presetOfCand(c);
+        if (p && p.specials && p.specials.length) return p.specials;
+        if (c && Array.isArray(c.specials) && c.specials.length) return c.specials;
+        return [];
+    }
+    /* 自助形态（小火锅自助 / 烤肉自助 / 烧烤涮锅自助 / 日料自助 / 西餐自助）与主打品类（牛羊肉 / 海鲜 / 火锅涮菜…） */
+    function candBuffetForm(c) {
+        var p = presetOfCand(c);
+        if (p && p.buffetForm) return p.buffetForm;
+        return (c && c.buffetForm) || '';
+    }
+    function candFocus(c) {
+        var p = presetOfCand(c);
+        var f = (p && p.focus) || (c && c.focus);
+        return Array.isArray(f) ? f : [];
+    }
+    /* 某类菜在这家店对应的具体菜名（按 specials.c 找；找不到返回 []） */
+    function specialsFor(c, cat) {
+        return candSpecials(c).filter(function (s) { return s.c === cat; }).map(function (s) { return s.n; });
+    }
+    function candMeta2(c) {
+        var p = presetOfCand(c) || c || {};
+        return {
+            rating: p.rating || 0,
+            reviewsText: p.reviewsText || '',
+            hours: p.hours || '',
+            tags: p.tags || [],
+            deals: p.deals || []
+        };
+    }
+
+    function parseBudgetMax(b) {
+        var map = { '30元内': 30, '30-50元': 50, '50-80元': 80, '80-120元': 120, '120元以上': 999 };
+        return map[b] || 0;
+    }
+
+    /* ================= 通勤距离 & 费用估算 =================
+       估算口径（2026-12-26 查证，仅供估算）：
+       - 步行 4.5km/h，0 元（超过 3km 不推荐步行）
+       - 共享单车 12km/h，60 分钟内 ¥1.88（美团 2026-07 计价；青桔/哈啰 ¥1.99），超过 10km 不推荐骑行
+       - 郑州地铁：起步 ¥2 含 6km，6–13km ¥3，13–21km ¥4，21km 以上每 9km 加 ¥1；按 20km/h + 候车/进出站 8 分钟估时
+       - 郑州纯电动巡游出租车：起步 ¥10 含 3km，超出 ¥2/km；按 25km/h + 叫车 5 分钟估时（夜间 22:00–05:00 加 ¥2 夜补、网约车优惠未计入）
+       - 全员往返：按登记人数 N 人、往返各一趟；打车按 4 人 1 车折算车次 */
+    var COMMUTE = {
+        walkSpeed: 4.5, bikeSpeed: 12, metroSpeed: 20, taxiSpeed: 25,
+        bikeFare: 1.88, walkMaxKm: 3, bikeMaxKm: 10,
+        metroWaitMin: 8, taxiWaitMin: 5, bikeExtraMin: 2,
+        taxiStartFare: 10, taxiStartKm: 3, taxiPerKm: 2
+    };
+
+    function parseDistKm(c) {
+        if (c && typeof c.distKm === 'number' && isFinite(c.distKm) && c.distKm > 0) return c.distKm;
+        var s = (c && c.area) ? String(c.area) : '';
+        var m = s.match(/(\d+(?:\.\d+)?)\s*(?:km|公里)/i);
+        if (m) return parseFloat(m[1]);
+        m = s.match(/(\d+(?:\.\d+)?)\s*(?:m|米)(?![a-zA-Z])/i);
+        if (m) return parseFloat(m[1]) / 1000;
+        return 0;
+    }
+
+    function fmtDist(km) {
+        return km < 1 ? Math.round(km * 1000) + '米' : (Math.round(km * 10) / 10) + '公里';
+    }
+
+    function fmtMoney(v) {
+        var r = Math.round(v * 100) / 100;
+        return '¥' + (r % 1 === 0 ? String(r) : r.toFixed(2).replace(/0$/, ''));
+    }
+
+    function metroFare(km) {
+        if (km <= 6) return 2;
+        if (km <= 13) return 3;
+        if (km <= 21) return 4;
+        return 4 + Math.ceil((km - 21) / 9);
+    }
+
+    function commuteEstimate(distKm, people) {
+        if (!distKm || distKm <= 0) return null;
+        var A = COMMUTE;
+        var n = Math.max(1, Math.floor(people || 1));
+        var bikeMin = Math.max(3, Math.round(distKm / A.bikeSpeed * 60) + A.bikeExtraMin);
+        var metro = metroFare(distKm);
+        var taxi = A.taxiStartFare + Math.max(0, distKm - A.taxiStartKm) * A.taxiPerKm;
+        var cars = Math.ceil(n / 4);
+        return {
+            distKm: distKm, people: n,
+            walk: { min: Math.max(1, Math.round(distKm / A.walkSpeed * 60)), fare: 0 },
+            bike: { min: bikeMin, fare: A.bikeFare },
+            metro: { min: Math.max(5, Math.round(distKm / A.metroSpeed * 60) + A.metroWaitMin), fare: metro },
+            taxi: { min: Math.max(4, Math.round(distKm / A.taxiSpeed * 60) + A.taxiWaitMin), fare: taxi },
+            group: { walk: 0, bike: Math.round(A.bikeFare * 2 * n * 100) / 100, metro: metro * 2 * n, taxi: taxi * 2 * cars },
+            cars: cars
+        };
+    }
+
+    function commuteModesHTML(e) {
+        var h = '';
+        if (e.distKm <= COMMUTE.walkMaxKm) h += '<span>🚶 步行 ' + e.walk.min + ' 分钟 <b>' + fmtMoney(0) + '</b></span>';
+        if (e.distKm <= COMMUTE.bikeMaxKm) h += '<span>🚲 单车 ' + e.bike.min + ' 分钟 <b>' + fmtMoney(e.bike.fare) + '</b></span>';
+        h += '<span>🚇 地铁 ' + e.metro.min + ' 分钟 <b>' + fmtMoney(e.metro.fare) + '</b></span>';
+        h += '<span>🚕 打车 ' + e.taxi.min + ' 分钟 <b>' + fmtMoney(e.taxi.fare) + '</b></span>';
+        return h;
+    }
+
+    function commuteGroupText(e) {
+        var parts = [];
+        if (e.distKm <= COMMUTE.walkMaxKm) parts.push('步行 ' + fmtMoney(0));
+        if (e.distKm <= COMMUTE.bikeMaxKm) parts.push('单车 ' + fmtMoney(e.group.bike));
+        parts.push('地铁 ' + fmtMoney(e.group.metro));
+        parts.push('打车 ' + fmtMoney(e.group.taxi) + '（4 人 1 车，按 ' + e.cars + ' 辆）');
+        return e.people + ' 人往返约：' + parts.join(' · ');
+    }
+
+    function commuteBlockHTML(cand, roster) {
+        var km = parseDistKm(cand);
+        if (!km) {
+            return '<div class="commute commute-none">🚏 通勤：还没填距校区距离，补上公里数后自动估算通勤费用</div>';
+        }
+        var e = commuteEstimate(km, roster.length);
+        return '<div class="commute">' +
+            '<div class="commute-head"><b>🚏 通勤参考</b><span>按 ' + fmtDist(km) + ' 估算</span></div>' +
+            '<div class="commute-modes">' + commuteModesHTML(e) + '</div>' +
+            '<div class="commute-group">' + commuteGroupText(e) + '</div>' +
+            '</div>';
+    }
+
+    /* 候选餐厅综合打分：菜系 25% + 预算 20% + 辣度 20% + 忌口 15% + 口味轻重 10% + 想吃的菜 10% */
+    function scoreCandidate(cand, roster) {
+        var n = roster.length;
+        var out = { total: 0, cuisinePct: 0, budgetPct: 0, spicePct: 0, safePct: 100, lightPct: 100, dishPct: 100, tag: '不太合适', tagCls: 'low', reasons: [], warnings: [] };
+        if (!n) return out;
+
+        var tags = candDishTags(cand);
+        var light = candLight(cand);
+        var sp = candSpecials(cand);
+        var spText = sp.map(function (s) { return s.n + ' ' + (s.d || ''); }).join(' ');
+
+        // 1. 菜系 25%
+        var cuisineHits = 0;
+        roster.forEach(function (m) { if ((m.cuisines || []).indexOf(cand.cuisine) > -1) cuisineHits++; });
+        out.cuisinePct = cand.cuisine === '其他' ? 50 : Math.round(cuisineHits / n * 100);
+
+        // 2. 预算 20%
+        var budgetHits = 0;
+        roster.forEach(function (m) { if (cand.price <= effBudget(m)) budgetHits++; });
+        out.budgetPct = Math.round(budgetHits / n * 100);
+
+        // 3. 辣度 20%
+        var spiceOk = 0;
+        roster.forEach(function (m) {
+            var av = m.avoid || [];
+            var ok;
+            if (av.indexOf('不吃辣') > -1) ok = cand.spice === '辣度可调/有不辣';
+            else if (cand.spice === '辣度可调/有不辣') ok = true;
+            else if (cand.spice === '微辣为主') ok = m.spice !== '不辣';
+            else ok = (m.spice === '中辣' || m.spice === '特辣' || m.spice === '都行');
+            if (ok) spiceOk++;
+        });
+        out.spicePct = Math.round(spiceOk / n * 100);
+
+        // 4. 口味轻重 10%（清淡友好：重口的人扣分；重口友好：清淡的人扣分；适中：都接受）
+        var lightOk = 0;
+        roster.forEach(function (m) {
+            var l = m.light || '都行';
+            var ok = (l === '都行' || light === '适中') ? true : (light === '清淡友好' ? l === '清淡' : l === '重口');
+            if (ok) lightOk++;
+        });
+        out.lightPct = Math.round(lightOk / n * 100);
+
+        // 5. 想吃的菜 10%（登记了菜品 / 菜名备注的人里，这家能对上的比例；⭐ 必吃菜额外算一票；没人填按满分）
+        var wantTotal = 0, wantHit = 0, matchedDishes = [], unmatchedNames = [], unmatchedMust = [], mustHit = 0;
+        roster.forEach(function (m) {
+            var ds = m.dishes || [];
+            var must = m.must || [];
+            var dn = String(m.dishNote || '').trim();
+            if (ds.length || dn) {
+                wantTotal++;
+                var hit = ds.filter(function (d) { return tags.indexOf(d) > -1; });
+                hit.forEach(function (d) { if (matchedDishes.indexOf(d) < 0) matchedDishes.push(d); });
+                var noteHit = dn && (spText.indexOf(dn) > -1 || (cand.note || '').indexOf(dn) > -1 || (cand.name || '').indexOf(dn) > -1);
+                if (hit.length || noteHit) wantHit++;
+                else if (!hit.length) {
+                    var label = dn || ds.join('、');
+                    if (label && unmatchedNames.indexOf(label) < 0) unmatchedNames.push(label);
+                }
+            }
+            must.forEach(function (md) {
+                wantTotal++;
+                var mHit = tags.indexOf(md) > -1 || (cand.name || '').indexOf(md) > -1 || (cand.note || '').indexOf(md) > -1;
+                if (mHit) {
+                    wantHit++; mustHit++;
+                    if (matchedDishes.indexOf(md + '⭐') < 0) matchedDishes.unshift(md + '⭐');
+                } else if (unmatchedMust.indexOf(md) < 0) unmatchedMust.push(md);
+            });
+        });
+        out.dishPct = wantTotal ? Math.round(wantHit / wantTotal * 100) : 100;
+
+        // 6. 忌口 15%（按忌口类型和店铺招牌菜逐项查，每条 -25%，最低 30%）
+        var avCnt = {};
+        roster.forEach(function (m) {
+            (m.avoid || []).forEach(function (a) { avCnt[a] = (avCnt[a] || 0) + 1; });
+            (m.allergy || []).forEach(function (a) { var k = a + '过敏'; avCnt[k] = (avCnt[k] || 0) + 1; });
+            if (m.diet === '素食') avCnt['素食'] = (avCnt['素食'] || 0) + 1;
+        });
+        var risks = [], riskKeys = {};
+        function addRisk(key, text) { if (riskKeys[key]) return; riskKeys[key] = 1; risks.push(text); }
+        var allText = spText + ' ' + (cand.note || '') + ' ' + tags.join(' ');
+        var meats = [];
+        if (tags.indexOf('鸡（大盘鸡/黄焖鸡）') > -1) meats.push('鸡');
+        if (tags.indexOf('鸭（烤鸭/啤酒鸭）') > -1) meats.push('鸭');
+        if (tags.indexOf('鹅（烧鹅/鹅块）') > -1) meats.push('鹅');
+        if (avCnt['不吃鸡鸭鹅'] && meats.length) addRisk('鸡鸭鹅', '不吃鸡鸭鹅 ' + avCnt['不吃鸡鸭鹅'] + ' 人（招牌有' + meats.join('、') + '）');
+        if (avCnt['不吃牛羊肉'] && (tags.indexOf('牛羊肉') > -1 || cand.cuisine === '火锅' || cand.cuisine === '烧烤' || cand.cuisine === '西北面食')) {
+            addRisk('牛羊', '不吃牛羊肉 ' + avCnt['不吃牛羊肉'] + ' 人（烤肉 / 牛羊肉菜多）');
+        }
+        if (avCnt['不吃猪肉'] && (tags.indexOf('排骨 / 猪蹄') > -1 || cand.cuisine === '烧烤' || /五花肉|梅花肉|东坡肉|红烧肉|腊肉|排骨|猪手|猪蹄/.test(allText))) {
+            addRisk('猪', '不吃猪肉 ' + avCnt['不吃猪肉'] + ' 人（五花肉 / 排骨 / 猪蹄类多）');
+        }
+        if (avCnt['海鲜过敏'] || avCnt['不吃海鲜']) {
+            if (cand.cuisine === '日韩料理' || cand.cuisine === '粤菜' || tags.indexOf('虾蟹 / 小龙虾') > -1 || tags.indexOf('鱼（烤鱼/酸菜鱼）') > -1 || /海鲜|生蚝|虾|蟹|鱼|寿司|刺身/.test(allText)) {
+                var seaParts = [];
+                if (avCnt['海鲜过敏']) seaParts.push('海鲜过敏 ' + avCnt['海鲜过敏'] + ' 人');
+                if (avCnt['不吃海鲜']) seaParts.push('不吃海鲜 ' + avCnt['不吃海鲜'] + ' 人');
+                addRisk('海鲜', seaParts.join('、') + '（菜单有海鲜 / 鱼虾）');
+            }
+        }
+        if (avCnt['不吃生冷'] && (cand.cuisine === '日韩料理' || /刺身|寿司|生腌/.test(allText))) addRisk('生冷', '不吃生冷 ' + avCnt['不吃生冷'] + ' 人（有刺身 / 寿司）');
+        if (avCnt['不吃内脏'] && (cand.cuisine === '火锅' || cand.cuisine === '烧烤' || /毛肚|肥肠|腰片|黄喉|牛杂|内脏/.test(allText))) {
+            addRisk('内脏', '不吃内脏 ' + avCnt['不吃内脏'] + ' 人（有毛肚 / 肥肠 / 腰片类）');
+        }
+        if (avCnt['素食'] && cand.cuisine !== '素食轻食' && cand.cuisine !== '甜品饮品') addRisk('素食', '素食 ' + avCnt['素食'] + ' 人（这家以荤菜 / 综合菜为主，需另点素菜）');
+        if (avCnt['不吃菌菇'] && /菌汤|菌菇|香菇|茶树菇|金针菇/.test(allText)) addRisk('菌菇', '不吃菌菇 ' + avCnt['不吃菌菇'] + ' 人（锅底 / 菜里有菌菇）');
+        if (avCnt['不吃香菜'] && cand.cuisine === '火锅') addRisk('香菜', '不吃香菜 ' + avCnt['不吃香菜'] + ' 人（蘸料台有香菜）');
+        if ((cand.cuisine === '川湘菜' || cand.cuisine === '火锅') && cand.spice !== '辣度可调/有不辣' && avCnt['不吃辣']) addRisk('辣', '不吃辣 ' + avCnt['不吃辣'] + ' 人');
+        var halal = roster.filter(function (m) { return m.diet === '清真'; }).length;
+        if (halal && (tags.indexOf('排骨 / 猪蹄') > -1 || /猪肉|五花肉|东坡肉|红烧肉|腊肉|排骨|猪蹄|肥肠/.test(allText))) {
+            addRisk('清真', '清真 ' + halal + ' 人（这家有猪肉类菜）');
+        }
+        out.safePct = Math.max(30, 100 - risks.length * 25);
+
+        out.total = Math.round(out.cuisinePct * 0.25 + out.budgetPct * 0.20 + out.spicePct * 0.20 + out.safePct * 0.15 + out.lightPct * 0.10 + out.dishPct * 0.10);
+        if (out.total > 100) out.total = 100;
+        if (out.total >= 75) { out.tag = '推荐'; out.tagCls = 'good'; }
+        else if (out.total >= 55) { out.tag = '可考虑'; out.tagCls = 'mid'; }
+        else { out.tag = '不太合适'; out.tagCls = 'low'; }
+
+        if (cand.cuisine === '其他') out.reasons.push('自定义菜系，按综合情况估算');
+        else if (cuisineHits > 0) out.reasons.push(cuisineHits + '/' + n + ' 位同学把「' + cand.cuisine + '」列入了爱吃的菜系');
+        else out.reasons.push('还没有同学把「' + cand.cuisine + '」列入爱吃菜系');
+
+        if (budgetHits === n) out.reasons.push('人均 ¥' + cand.price + '，全员预算都覆盖');
+        else if (budgetHits === 0) out.warnings.push('人均 ¥' + cand.price + '，超出了所有人的预算');
+        else out.reasons.push('人均 ¥' + cand.price + '，' + budgetHits + '/' + n + ' 人的预算能覆盖');
+
+        if (cand.spice === '辣度可调/有不辣') out.reasons.push('辣度可调或有「不辣」选项，所有人都能吃');
+        else if (spiceOk === n) out.reasons.push(cand.spice === '微辣为主' ? '以微辣为主，全员都能接受' : '重辣为主，全员都能接受');
+        else out.warnings.push((n - spiceOk) + ' 人吃不了「' + cand.spice + '」为主的口味');
+
+        if (light === '适中') out.reasons.push('口味轻重适中，清淡 / 重口都能接受');
+        else if (lightOk === n) out.reasons.push(light === '清淡友好' ? '口味偏清淡，全员都能接受' : '口味偏重、够味，全员都能接受');
+        else out.warnings.push((n - lightOk) + ' 人偏好' + (light === '清淡友好' ? '重口' : '清淡') + '，可能觉得这家太' + (light === '清淡友好' ? '清淡' : '重'));
+
+        if (wantTotal === 0) out.reasons.push('还没有人填具体想吃的菜，这一项按满分计');
+        else if (wantHit === wantTotal) out.reasons.push('大家点名的菜这家都能对上' + (matchedDishes.length ? '：' + matchedDishes.slice(0, 4).join('、') : ''));
+        else if (wantHit > 0) out.reasons.push(wantHit + '/' + wantTotal + ' 项想吃的菜这家能对上' + (matchedDishes.length ? '：' + matchedDishes.slice(0, 4).join('、') : ''));
+        else if (unmatchedNames.length) out.warnings.push('大家点名的菜（' + unmatchedNames.slice(0, 2).join('；') + '）这家对不上');
+        if (unmatchedMust.length) out.warnings.push('⭐ 必吃菜对不上：' + unmatchedMust.join('、'));
+        if (mustHit) out.reasons.push('⭐ 必吃菜对上了 ' + mustHit + ' 项');
+
+        if (risks.length) out.warnings.push('忌口提醒：' + risks.join('；'));
+
+        // 过敏原（花生 / 坚果 / 芝麻 / 蛋奶 / 麸质 / 大豆 / 芒果）：只在提醒里说，不改分数，点菜前问清配料
+        var allergyNotes = [];
+        ['花生', '坚果', '芝麻', '鸡蛋', '牛奶 / 乳制品', '麸质 / 面食', '大豆', '芒果'].forEach(function (a) {
+            if (avCnt[a + '过敏']) allergyNotes.push(a + ' ' + avCnt[a + '过敏'] + ' 人');
+        });
+        if (allergyNotes.length) out.warnings.push('过敏原提醒：' + allergyNotes.join('、') + '（点菜前问清配料 / 看菜单）');
+
+        // 花椒「麻」偏好：川湘 / 火锅类提醒
+        var noMa = roster.filter(function (m) { return m.ma === '不太能接受麻'; }).length;
+        if (noMa && (cand.cuisine === '川湘菜' || cand.cuisine === '火锅')) {
+            out.warnings.push('不太能接受麻 ' + noMa + ' 人（' + cand.cuisine + ' 花椒偏多，点单记得微麻 / 少花椒）');
+        }
+
+        // 通勤范围：对照登记时选的「能接受的最远通勤」提醒（不改权重）
+        var km = parseDistKm(cand);
+        if (km) {
+            var farOnes = [];
+            roster.forEach(function (m) {
+                var lim = commuteLimitKm(m.commute);
+                if (lim > 0 && km > lim + 0.001) farOnes.push(m.name + '（' + commuteShort(m.commute) + '）');
+            });
+            if (farOnes.length) out.warnings.push('通勤：' + farOnes.slice(0, 4).join('、') + (farOnes.length > 4 ? ' 等 ' + farOnes.length + ' 人' : '') + ' 选的通勤上限不够（这家约 ' + fmtDist(km) + '）');
+        }
+
+        var avKeys = Object.keys(avCnt).sort(function (a, b) { return avCnt[b] - avCnt[a]; });
+        if (avKeys.length) {
+            out.reasons.push('全员忌口：' + avKeys.slice(0, 4).map(function (k) { return k + '×' + avCnt[k]; }).join('、'));
+        }
+        return out;
+    }
+
+    var ACTIVITIES = [
+        { emoji: '🎲', name: '桌游', vibe: '热闹一点', tip: '学校周边桌游吧，人均 20–40 元，能玩 2–3 小时' },
+        { emoji: '🎤', name: 'KTV', vibe: '热闹一点', tip: '下午场更便宜，提前在平台团购' },
+        { emoji: '🕵️', name: '剧本杀 / 密室', vibe: '热闹一点', tip: '人多更好玩，人均 40–80 元，提前预约' },
+        { emoji: '🧋', name: '奶茶店坐坐', vibe: '安静一点', tip: '人均 10–20 元，坐着聊聊天最省事' },
+        { emoji: '🚶', name: '操场 / 校园散步', vibe: '安静一点', tip: '0 元，吃完饭消消食刚刚好' },
+        { emoji: '☕', name: '咖啡馆', vibe: '安静一点', tip: '人均 25–40 元，安静适合聊天' },
+        { emoji: '🎮', name: '回宿舍开黑', vibe: '都行', tip: '0 元，最省事的收尾' }
+    ];
+    var actOffset = 0;
+
+    function activityPool(vibe) {
+        var match = ACTIVITIES.filter(function (a) { return a.vibe === vibe; });
+        if (vibe === '都行' || !match.length) return ACTIVITIES.slice();
+        var rest = ACTIVITIES.filter(function (a) { return a.vibe !== vibe; });
+        return match.concat(rest);
+    }
+    function actItemsHTML(list) {
+        return list.map(function (a) {
+            return '<div class="act"><span class="act-emoji">' + a.emoji + '</span><div><b>' + esc(a.name) + '</b><p>' + esc(a.tip) + '</p></div></div>';
+        }).join('');
+    }
+
+    /* ================= 提示 & 复制 ================= */
+    var toastTimer = null;
+    function toast(msg) {
+        var t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+    }
+
+    function fallbackCopy(text, cb) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); cb(); } catch (e) { toast('复制失败，请长按手动复制'); }
+        document.body.removeChild(ta);
+    }
+    function copyText(text, okMsg) {
+        function done() { toast(okMsg); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+        } else {
+            fallbackCopy(text, done);
+        }
+    }
+
+    /* ================= 路由 ================= */
+    function render() {
+        var hash = location.hash || '#/home';
+
+        if (hash.indexOf('#add=') === 0) {
+            var raw = hash.slice(5);
+            var m = null;
+            try { m = decCode(decodeURIComponent(raw)); } catch (e) { m = decCode(raw); }
+            if (m) {
+                var res = upsertMember(m);
+                pendingToast = (res.updated ? '已更新：' : '已加入汇总：') + m.name;
+            } else {
+                pendingToast = '登记码无法识别，请让同学重新复制';
+            }
+            try { history.replaceState(null, '', '#/host'); } catch (e) { location.hash = '#/host'; }
+            hash = '#/host';
+        }
+
+        var path = hash.replace(/^#\/?/, '') || 'home';
+        var qs = '';
+        var qi = path.indexOf('?');
+        if (qi > -1) { qs = path.slice(qi + 1); path = path.slice(0, qi); }
+
+        // 带邀请的登记链接： #/register?inv=FJ2.xxx —— 记下局名 / 组织者，在登记页和名片页显示
+        if (path === 'register' && qs) {
+            var im = qs.match(/(?:^|&)inv=([^&]+)/);
+            if (im) {
+                var inv = null;
+                try { inv = decInvite(decodeURIComponent(im[1])); } catch (e) { inv = decInvite(im[1]); }
+                if (inv) { saveInvite(inv); pendingToast = '已进入「' + inv.title + '」的口味登记'; }
+            }
+        }
+
+        if (path === 'register') renderRegister();
+        else if (path === 'done') renderDone();
+        else if (path === 'roster' || path === 'host') { path = 'host'; renderHost(); }
+        else if (path === 'pick') renderPick();
+        else { path = 'home'; renderHome(); }
+
+        $$('.tab').forEach(function (t) {
+            var on = t.getAttribute('data-tab') === path || (t.getAttribute('data-tab') === 'register' && path === 'done');
+            t.classList.toggle('active', on);
+        });
+        window.scrollTo(0, 0);
+
+        if (pendingToast) { toast(pendingToast); pendingToast = ''; }
+    }
+
+    /* ================= 首页 ================= */
+    function renderHome() {
+        var roster = loadRoster();
+        var me = null;
+        var meId = localStorage.getItem(ME_KEY);
+        if (meId) {
+            for (var i = 0; i < roster.length; i++) if (roster[i].id === meId) { me = roster[i]; break; }
+        }
+        var cuisineSet = {};
+        roster.forEach(function (m) { (m.cuisines || []).forEach(function (c) { cuisineSet[c] = 1; }); });
+
+        $('#view').innerHTML =
+            '<div class="page">' +
+            '  <div class="brand">' +
+            '    <div class="brand-logo">🍜</div>' +
+            '    <div class="brand-text"><h1>聚餐小助手</h1><p>口味登记 · 聚餐不纠结</p></div>' +
+            '  </div>' +
+            '  <div class="hero">' +
+            '    <span class="hero-tag">🍽️ 大学生聚餐必备</span>' +
+            '    <h2>聚餐不纠结，<br>先把口味对齐</h2>' +
+            '    <p>5 步填清口味、⭐必吃菜、过敏、预算和能接受的通勤，组织者一键汇总，选店点菜心里有数。</p>' +
+            '    <div class="hero-stats">' +
+            '      <div class="hero-stat"><b>' + roster.length + '</b>已登记人数</div>' +
+            '      <div class="hero-stat"><b>' + Object.keys(cuisineSet).length + '</b>覆盖菜系</div>' +
+            '    </div>' +
+            '  </div>' +
+            (me ? '<a class="me-banner" href="#/done"><div class="avatar">' + esc(me.name.slice(0, 1)) + '</div><div><b>' + esc(me.name) + '</b><span>你已完成口味登记 · 查看我的名片 →</span></div></a>' : '') +
+            '  <div class="section-gap"></div>' +
+            '  <div class="action-grid">' +
+            '  <a class="action-card" href="#/register">' +
+            '    <div class="ac-icon" style="background:#FFF0E6">📝</div>' +
+            '    <div class="ac-text"><b>我要登记口味</b><span>5 步精细登记：口味、必吃菜、过敏、预算、通勤</span></div>' +
+            '    <span class="ac-arrow">›</span>' +
+            '  </a>' +
+            '  <a class="action-card" href="#/host">' +
+            '    <div class="ac-icon" style="background:#E7F6F2">🖥️</div>' +
+            '    <div class="ac-text"><b>主控台 · 组织者看这里</b><span>发邀请 → 回收回执 → 谁没交 → 汇总 + 选店进度</span></div>' +
+            '    <span class="ac-arrow">›</span>' +
+            '  </a>' +
+            '  <a class="action-card" href="#/pick">' +
+            '    <div class="ac-icon" style="background:#EFECFF">🎯</div>' +
+            '    <div class="ac-text"><b>选店助手 · 辅助挑选</b><span>候选餐厅按全员口味打分，帮你拍板</span></div>' +
+            '    <span class="ac-arrow">›</span>' +
+            '  </a>' +
+            '  </div>' +
+            '  <div class="card" style="margin-top:14px">' +
+            '    <h3 class="sec-title">四步搞定</h3>' +
+            '    <ol class="steps">' +
+            '      <li><span class="step-no">1</span><div><b>组织者主控台发邀请</b><p>填个局名，复制邀请文案 + 链接发到班级群 / 宿舍群</p></div></li>' +
+            '      <li><span class="step-no">2</span><div><b>每人点开填一次</b><p>5 步精细登记：口味、⭐必吃菜、过敏、预算、通勤，约 1 分钟</p></div></li>' +
+            '      <li><span class="step-no">3</span><div><b>填完一键复制回执</b><p>点「复制回执」发回群里，一人一条</p></div></li>' +
+            '      <li><span class="step-no">4</span><div><b>主控台整段粘贴回收</b><p>一次导入多人、自动去重，看谁没交、看汇总、去选店拍板</p></div></li>' +
+            '    </ol>' +
+            '  </div>' +
+            '  <p class="foot-note">所有数据只保存在你的浏览器本地，不会上传服务器。</p>' +
+            '</div>';
+    }
+
+    /* ================= 精细登记向导（5 步） ================= */
+    var regState = null;   // 向导里的草稿（跨步骤 / 跨重渲染保留）
+    var regStep = 0;       // 当前第几步 0..4
+    var REG_STEPS = [
+        { icon: '👤', tab: '我是谁',   title: '先认识一下你',             sub: '名字方便组织者对号；出发地（校区 / 宿舍楼）用来估算通勤，选填。' },
+        { icon: '🌶️', tab: '口味底子', title: '你的口味底子',             sub: '辣度必选；口味轻重、能不能吃麻，拿不准就选「都行」。' },
+        { icon: '🍲', tab: '想吃啥',   title: '这次想吃什么',             sub: '先选爱吃的菜系，再挑具体的菜 / 食材；最想吃的点 ⭐ 划重点（最多 3 个）。' },
+        { icon: '🚫', tab: '忌口过敏', title: '忌口 · 过敏 · 饮食类型',   sub: '过敏是安全问题，一定选上；平时不吃的、饮食类型分开记，点菜不踩雷。' },
+        { icon: '💰', tab: '预算通勤', title: '预算 · 通勤 · 这顿怎么吃', sub: '写个具体人均上限比档位更准；通勤、排队、氛围、饭后安排都会带进选店和主控台。' }
+    ];
+
+    function regBlank() {
+        return {
+            id: '', name: '', cls: '', from: '', spice: '', light: '都行', ma: '都行',
+            cuisines: [], dishes: [], must: [], dishNote: '',
+            allergy: [], avoid: [], diet: '无特殊要求', avoidNote: '',
+            budget: '', maxPrice: '', commute: '', queue: '', vibe: '都行', after: []
+        };
+    }
+    function regFromMember(m) {
+        m = normalizeMember(m);
+        return {
+            id: m.id || '', name: m.name || '', cls: m.cls || '', from: m.from || '',
+            spice: m.spice || '', light: m.light || '都行', ma: m.ma || '都行',
+            cuisines: (m.cuisines || []).slice(), dishes: (m.dishes || []).slice(), must: (m.must || []).slice(),
+            dishNote: m.dishNote || '',
+            allergy: (m.allergy || []).slice(), avoid: (m.avoid || []).slice(), diet: m.diet || '无特殊要求', avoidNote: m.avoidNote || '',
+            budget: m.budget || '', maxPrice: m.maxPrice ? String(m.maxPrice) : '',
+            commute: m.commute || '', queue: m.queue || '', vibe: m.vibe || '都行', after: (m.after || []).slice()
+        };
+    }
+
+    /* 分步校验：返回 { ok, msg, el } */
+    function regValidate(step, s) {
+        if (step === 0) {
+            if (!String(s.name || '').trim()) return { ok: false, msg: '先填一下你的昵称或姓名', el: 'f-name' };
+        }
+        if (step === 1) {
+            if (!s.spice) return { ok: false, msg: '选一下你能接受的辣度', el: 'sec-spice' };
+        }
+        if (step === 2) {
+            if (!s.cuisines.length) return { ok: false, msg: '至少选一个爱吃的菜系', el: 'sec-cuisine' };
+        }
+        if (step === 4) {
+            if (!s.budget) return { ok: false, msg: '选一下人均预算', el: 'sec-budget' };
+            var mpRaw = String(s.maxPrice == null ? '' : s.maxPrice).trim();
+            if (mpRaw !== '') {
+                var mp = Number(mpRaw);
+                if (!isFinite(mp) || mp < 10 || mp > 500) return { ok: false, msg: '具体人均上限填 10–500 之间的数字，不填就留空', el: 'f-maxprice' };
+                var rg = BUDGET_RANGE[s.budget] || [0, 9999];
+                if (mp < rg[0] || mp > rg[1]) {
+                    return { ok: false, msg: '上限 ¥' + mp + ' 和预算档「' + s.budget + '」对不上，改一下其中一个', el: 'f-maxprice' };
+                }
+            }
+            if (s.queue && !optByV(QUEUE_OPTS, s.queue)) return { ok: false, msg: '排队那一项重新选一下', el: 'sec-queue' };
+            if (s.commute && !optByV(COMMUTE_OPTS, s.commute)) return { ok: false, msg: '通勤那一项重新选一下', el: 'sec-commute' };
+        }
+        return { ok: true };
+    }
+
+    function renderRegister() {
+        if (!regState) { regState = regBlank(); regStep = 0; }
+        var state = regState;
+        var editing = !!state.id;
+        var step = Math.max(0, Math.min(REG_STEPS.length - 1, regStep));
+        var inv = loadInvite();
+
+        function chipsHTML(group, items, single, cls) {
+            var sel = single ? [state[group]] : (state[group] || []);
+            return '<div class="chips' + (cls ? ' ' + cls : '') + '" data-group="' + group + '" data-mode="' + (single ? 'single' : 'multi') + '">' +
+                items.map(function (it) {
+                    var val = typeof it === 'string' ? it : it.v;
+                    var label = typeof it === 'string' ? it : it.label;
+                    return '<button type="button" class="chip' + (sel.indexOf(val) > -1 ? ' on' : '') + '" data-val="' + esc(val) + '">' + esc(label) + '</button>';
+                }).join('') +
+                '</div>';
+        }
+
+        function mustTrayHTML() {
+            var ds = state.dishes || [];
+            if (!ds.length) return '<div class="wiz-hint">先在上面选几样想吃的，再来这里点 ⭐ 标「必吃」。</div>';
+            return '<div class="chips must-chips" data-group="must" data-mode="multi">' +
+                ds.map(function (d) {
+                    return '<button type="button" class="chip must-chip' + (state.must.indexOf(d) > -1 ? ' on' : '') + '" data-val="' + esc(d) + '">' + esc(d) + '</button>';
+                }).join('') +
+                '</div>';
+        }
+
+        /* ---------- 5 步内容 ---------- */
+        function stepBody0() {
+            return '<div class="field" id="sec-name">' +
+                '<div class="flabel"><span>昵称 / 姓名<em>*</em></span></div>' +
+                '<input class="input" id="f-name" maxlength="12" autocomplete="off" placeholder="怎么称呼你（建议填真实姓名）" value="' + esc(state.name) + '">' +
+                '</div>' +
+                '<div class="field">' +
+                '<div class="flabel"><span>班级 / 宿舍</span><small>选填</small></div>' +
+                '<input class="input" id="f-cls" maxlength="20" autocomplete="off" placeholder="比如：工程管理2301 / 3A502" value="' + esc(state.cls) + '">' +
+                '</div>' +
+                '<div class="field">' +
+                '<div class="flabel"><span>从哪儿出发</span><small>选填 · 用于估算通勤</small></div>' +
+                '<input class="input" id="f-from" maxlength="20" autocomplete="off" placeholder="比如：郑东校区 / 毓苑宿舍 / 文北校区" value="' + esc(state.from) + '">' +
+                '<div class="fhint">写校区或宿舍楼，选店时能对上「从哪儿走、多远」。</div>' +
+                '</div>';
+        }
+
+        function stepBody1() {
+            return '<div class="field" id="sec-spice">' +
+                '<div class="flabel"><span>能接受多辣<em>*</em></span><small>单选</small></div>' +
+                chipsHTML('spice', SPICES, true) +
+                '</div>' +
+                '<div class="field">' +
+                '<div class="flabel"><span>口味轻重</span><small>选填 · 单选</small></div>' +
+                chipsHTML('light', LIGHTS, true) +
+                '</div>' +
+                '<div class="field">' +
+                '<div class="flabel"><span>花椒的「麻」能接受吗</span><small>选填 · 单选</small></div>' +
+                chipsHTML('ma', MAS, true) +
+                '<div class="fhint">选川湘菜、火锅、冒菜的时候会参考这一项。</div>' +
+                '</div>';
+        }
+
+        function stepBody2() {
+            return '<div class="field" id="sec-cuisine">' +
+                '<div class="flabel"><span>爱吃的菜系<em>*</em></span><span class="wiz-count" data-count="cuisines"></span></div>' +
+                chipsHTML('cuisines', CUISINES, false) +
+                '<div class="fhint">可多选；选你愿意吃的，组织者才知道哪些店大家都能接受。</div>' +
+                '</div>' +
+                '<div class="field" id="sec-dishes">' +
+                '<div class="flabel"><span>具体想吃的菜品 / 食材</span><span class="wiz-count" data-count="dishes"></span></div>' +
+                DISH_GROUPS.map(function (g) {
+                    return '<div class="dish-sub">' + g.t + '</div>' + chipsHTML('dishes', g.items, false);
+                }).join('') +
+                '<div class="must-box" id="must-box">' +
+                '<div class="mh"><span>⭐ 划重点：这次最想吃的（最多 ' + MAX_MUST + ' 个）</span><small>从上面选中的菜里挑</small></div>' +
+                '<div id="must-tray">' + mustTrayHTML() + '</div>' +
+                '</div>' +
+                '</div>' +
+                '<div class="field">' +
+                '<div class="flabel"><span>具体菜名 / 想吃的店</span><small>选填</small></div>' +
+                '<input class="input" id="f-dish-note" maxlength="40" autocomplete="off" placeholder="写具体的：铁锅炖大鹅、北京烤鸭、校门口那家 XX 店…" value="' + esc(state.dishNote) + '">' +
+                '</div>';
+        }
+
+        function stepBody3() {
+            return '<div class="field" id="sec-allergy">' +
+                '<div class="flabel"><span>过敏 / 吃了会不舒服</span><small>可多选 · 没有就跳过</small></div>' +
+                chipsHTML('allergy', ALLERGENS, false) +
+                '<div class="fhint">过敏是安全问题：选中后，选店和点菜时会重点提醒。</div>' +
+                '</div>' +
+                '<div class="field" id="sec-avoid">' +
+                '<div class="flabel"><span>平时不吃的（不爱吃 / 忌口）</span><span class="wiz-count" data-count="avoid"></span></div>' +
+                chipsHTML('avoid', AVOIDS, false) +
+                '</div>' +
+                '<div class="field" id="sec-diet">' +
+                '<div class="flabel"><span>饮食类型</span><small>选填 · 单选</small></div>' +
+                chipsHTML('diet', DIETS, true) +
+                '</div>' +
+                '<div class="field">' +
+                '<div class="flabel"><span>其他忌口 / 过敏</span><small>选填</small></div>' +
+                '<input class="input" id="f-avoid-note" maxlength="60" autocomplete="off" placeholder="没列出来的写这里，比如：芒果过敏、清真、不吃葱姜" value="' + esc(state.avoidNote) + '">' +
+                '</div>';
+        }
+
+        function regPreviewHTML() {
+            function join(a) { return (a && a.length) ? a.join('、') : '未填'; }
+            var mustTxt = state.must.length ? '（必吃：' + state.must.map(function (d) { return '⭐ ' + d; }).join('、') + '）' : '';
+            var avoidParts = [];
+            if (state.allergy.length) avoidParts.push('过敏：' + state.allergy.join('、'));
+            if (state.avoid.length) avoidParts.push(state.avoid.join('、'));
+            if (state.diet && state.diet !== '无特殊要求') avoidParts.push(state.diet);
+            if (state.avoidNote) avoidParts.push(state.avoidNote);
+            var rows = [
+                ['姓名', esc(state.name || '未填') + (state.cls ? ' · ' + esc(state.cls) : '') + (state.from ? ' · 从 ' + esc(state.from) + ' 出发' : '')],
+                ['口味底子', esc((state.spice || '未填') + ' · ' + (state.light || '都行') + ' · 麻：' + (state.ma || '都行'))],
+                ['爱吃的菜系', esc(join(state.cuisines))],
+                ['想吃的菜', esc(join(state.dishes)) + (mustTxt ? ' <em>' + esc(mustTxt) + '</em>' : '')],
+                ['忌口 / 过敏', avoidParts.length ? esc(avoidParts.join(' / ')) : '无忌口'],
+                ['人均预算', esc(state.budget || '未填') + (String(state.maxPrice || '').trim() !== '' ? ' · 上限 <em>¥' + esc(state.maxPrice) + '</em>' : '')],
+                ['通勤 · 排队', esc((commuteShort(state.commute) || '通勤未填') + ' · ' + (queueShort(state.queue) || '排队未填') + ' · 氛围：' + (state.vibe || '都行'))],
+                ['饭后安排', esc(join(state.after))]
+            ];
+            return '<div class="reg-preview"><h4>📋 登记预览（提交前核对一下）</h4>' +
+                rows.map(function (r) { return '<div class="rp-row"><b>' + r[0] + '</b><span>' + r[1] + '</span></div>'; }).join('') +
+                '</div>';
+        }
+
+        function stepBody4() {
+            return '<div class="field" id="sec-budget">' +
+                '<div class="flabel"><span>人均预算<em>*</em></span><small>单选</small></div>' +
+                chipsHTML('budget', BUDGETS, true) +
+                '<div class="budget-inline">' +
+                '<div class="money-wrap"><input class="input" id="f-maxprice" type="number" inputmode="numeric" min="10" max="500" step="5" placeholder="具体人均上限，比如 60" value="' + esc(state.maxPrice) + '"></div>' +
+                '<small>选填 · 填了按具体数字算</small>' +
+                '</div>' +
+                '<div class="fhint">比如档位选「50-80元」、上限填 60：选店时按「人均 ¥60 能接受」来卡预算。</div>' +
+                '</div>' +
+                '<div class="field" id="sec-commute">' +
+                '<div class="flabel"><span>能接受的最远通勤</span><small>选填 · 单选</small></div>' +
+                chipsHTML('commute', COMMUTE_OPTS, true) +
+                '<div class="fhint">选店时会对照店离校区的距离，超出范围会给组织者提醒。</div>' +
+                '</div>' +
+                '<div class="field" id="sec-queue">' +
+                '<div class="flabel"><span>排队容忍度</span><small>选填 · 单选</small></div>' +
+                chipsHTML('queue', QUEUE_OPTS, true) +
+                '</div>' +
+                '<div class="field">' +
+                '<div class="flabel"><span>聚餐氛围偏好</span><small>选填 · 单选</small></div>' +
+                chipsHTML('vibe', VIBES, true) +
+                '</div>' +
+                '<div class="field">' +
+                '<div class="flabel"><span>吃完饭想干点啥</span><span class="wiz-count" data-count="after"></span></div>' +
+                chipsHTML('after', AFTER_OPTS, false) +
+                '<div class="fhint">选填 · 可多选。主控台会汇总「饭后呼声最高」，不再吃完饭直接回宿舍。</div>' +
+                '</div>' +
+                '<div id="reg-preview-box">' + regPreviewHTML() + '</div>';
+        }
+
+        var S = REG_STEPS[step];
+        var stepBody = [stepBody0, stepBody1, stepBody2, stepBody3, stepBody4][step]();
+        var stepTabs = REG_STEPS.map(function (st, i) {
+            var cls = i === step ? 'on' : (i < step ? 'done' : '');
+            return '<button type="button" class="wiz-step ' + cls + '" data-step="' + i + '"><i>' + (i < step ? '✓' : (i + 1)) + '</i><span>' + st.tab + '</span></button>';
+        }).join('');
+
+        $('#view').innerHTML =
+            '<div class="page"><div class="wiz-wrap">' +
+            '  <div class="page-head">' +
+            '    <h1>' + (editing ? '修改我的登记' : '精细口味登记') + '</h1>' +
+            '    <p>5 步 · 约 1 分钟 · 填得越细，选店点菜越准（带 <em>*</em> 的必填）</p>' +
+            '  </div>' +
+            (inv ? '<div class="invite-banner">📣 <b>' + esc(inv.host || '组织者') + '</b> 邀请你登记「' + esc(inv.title) + '」的口味 · 填完点「一键复制回执」发回群里就行</div>' : '') +
+            '  <div class="wiz-steps">' + stepTabs + '</div>' +
+            '  <div class="card wiz-card">' +
+            '    <div class="wiz-head"><div class="wiz-emoji">' + S.icon + '</div><div><h2>第 ' + (step + 1) + ' / ' + REG_STEPS.length + ' 步 · ' + S.title + '</h2><p>' + S.sub + '</p></div></div>' +
+            stepBody +
+            '  </div>' +
+            '  <div class="wiz-nav">' +
+            (step > 0 ? '<button type="button" class="btn btn-ghost" id="btn-prev">← 上一步</button>' : '') +
+            (step < REG_STEPS.length - 1
+                ? '<button type="button" class="btn btn-primary" id="btn-next">下一步：' + REG_STEPS[step + 1].tab + ' →</button>'
+                : '<button type="button" class="btn btn-primary" id="btn-submit">' + (editing ? '✓ 保存修改' : '✓ 生成我的口味名片') + '</button>') +
+            '  </div>' +
+            '  <p class="foot-note">' + (editing ? '改完保存，会更新本机汇总里的你；别忘了再复制一次新回执发回群里。' : '提交后本机显示为已登记，也可以把回执发给组织者') + ' · 数据只保存在本机浏览器</p>' +
+            '</div></div>';
+
+        var view = $('#view');
+
+        /* ---------- 绑定 ---------- */
+        function bindInput(id, key, digitsOnly) {
+            var el = $('#' + id, view);
+            if (!el) return;
+            el.addEventListener('input', function () {
+                var v = this.value;
+                if (digitsOnly) {
+                    v = String(v).replace(/[^\d]/g, '');
+                    if (this.value !== v) this.value = v;
+                }
+                state[key] = v;
+                refreshPreview();
+            });
+        }
+        bindInput('f-name', 'name');
+        bindInput('f-cls', 'cls');
+        bindInput('f-from', 'from');
+        bindInput('f-dish-note', 'dishNote');
+        bindInput('f-avoid-note', 'avoidNote');
+        bindInput('f-maxprice', 'maxPrice', true);
+
+        function refreshMust() {
+            var tray = $('#must-tray', view);
+            if (tray) tray.innerHTML = mustTrayHTML();
+        }
+        function updateCounts() {
+            $$('[data-count]', view).forEach(function (el) {
+                var g = el.getAttribute('data-count');
+                var v = state[g];
+                el.textContent = (Array.isArray(v) && v.length) ? ('已选 ' + v.length + ' 项') : '';
+            });
+        }
+        function refreshPreview() {
+            var pb = $('#reg-preview-box', view);
+            if (pb) pb.innerHTML = regPreviewHTML();
+        }
+
+        $$('.chips[data-group]', view).forEach(function (box) {
+            if (box.getAttribute('data-group') === 'must') return; // 必吃用 #must-tray 事件委托，内容会动态重建
+            box.addEventListener('click', function (e) {
+                var chip = e.target.closest ? e.target.closest('.chip') : null;
+                if (!chip || !box.contains(chip)) return;
+                var group = box.getAttribute('data-group');
+                var single = box.getAttribute('data-mode') === 'single';
+                var val = chip.getAttribute('data-val');
+                if (single) {
+                    var wasOn = chip.classList.contains('on');
+                    $$('.chip', box).forEach(function (c) { c.classList.remove('on'); });
+                    if (wasOn) { state[group] = ''; }
+                    else { chip.classList.add('on'); state[group] = val; }
+                } else {
+                    chip.classList.toggle('on');
+                    var arr = state[group];
+                    var idx = arr.indexOf(val);
+                    if (idx > -1) arr.splice(idx, 1); else arr.push(val);
+                    if (group === 'dishes') {
+                        state.must = state.must.filter(function (d) { return state.dishes.indexOf(d) > -1; });
+                        refreshMust();
+                    }
+                }
+                updateCounts();
+                refreshPreview();
+            });
+        });
+
+        /* ⭐ 必吃：选中菜里挑，最多 3 个 */
+        var tray0 = $('#must-tray', view);
+        if (tray0) {
+            tray0.addEventListener('click', function (e) {
+                var chip = e.target.closest ? e.target.closest('.chip') : null;
+                if (!chip || !tray0.contains(chip)) return;
+                var val = chip.getAttribute('data-val');
+                var idx = state.must.indexOf(val);
+                if (idx > -1) { state.must.splice(idx, 1); chip.classList.remove('on'); }
+                else {
+                    if (state.must.length >= MAX_MUST) { toast('⭐ 最多标 ' + MAX_MUST + ' 个必吃，挑最想吃的就行'); return; }
+                    state.must.push(val); chip.classList.add('on');
+                }
+                refreshPreview();
+            });
+        }
+        updateCounts();
+
+        function regWarn(chk) {
+            toast(chk.msg);
+            var elx = chk.el ? document.getElementById(chk.el) : null;
+            if (elx) {
+                if (elx.tagName === 'INPUT' && elx.focus) elx.focus();
+                if (elx.scrollIntoView) elx.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+        function gotoStep(n) {
+            regStep = n;
+            if (regState && !regState.id) regState.name = String(regState.name || '');
+            renderRegister();
+            try { window.scrollTo(0, 0); } catch (err) {}
+        }
+
+        $$('.wiz-step', view).forEach(function (b) {
+            b.addEventListener('click', function () {
+                var target = Number(b.getAttribute('data-step'));
+                if (target === step) return;
+                if (target > step) {
+                    var chk0 = regValidate(step, state);
+                    if (!chk0.ok) { regWarn(chk0); return; }
+                }
+                gotoStep(target);
+            });
+        });
+
+        var btnPrev = $('#btn-prev', view);
+        if (btnPrev) btnPrev.addEventListener('click', function () { gotoStep(Math.max(0, step - 1)); });
+
+        var btnNext = $('#btn-next', view);
+        if (btnNext) btnNext.addEventListener('click', function () {
+            var chk = regValidate(step, state);
+            if (!chk.ok) { regWarn(chk); return; }
+            gotoStep(Math.min(REG_STEPS.length - 1, step + 1));
+        });
+
+        var btnSubmit = $('#btn-submit', view);
+        if (btnSubmit) btnSubmit.addEventListener('click', function () {
+            state.name = String(state.name || '').trim();
+            state.cls = String(state.cls || '').trim();
+            state.from = String(state.from || '').trim();
+            state.dishNote = String(state.dishNote || '').trim();
+            state.avoidNote = String(state.avoidNote || '').trim();
+            for (var i = 0; i < REG_STEPS.length; i++) {
+                var c = regValidate(i, state);
+                if (!c.ok) {
+                    regStep = i;
+                    renderRegister();
+                    regWarn(c);
+                    return;
+                }
+            }
+            var mp = Number(String(state.maxPrice || '').trim()) || 0;
+            var m = {
+                id: state.id || '',
+                name: state.name,
+                cls: state.cls,
+                from: state.from,
+                spice: state.spice,
+                light: state.light || '都行',
+                ma: state.ma || '都行',
+                cuisines: state.cuisines.slice(),
+                dishes: state.dishes.slice(),
+                must: state.must.filter(function (d) { return state.dishes.indexOf(d) > -1; }),
+                dishNote: state.dishNote,
+                allergy: state.allergy.slice(),
+                avoid: state.avoid.slice(),
+                diet: state.diet || '无特殊要求',
+                avoidNote: state.avoidNote,
+                budget: state.budget,
+                maxPrice: mp,
+                commute: state.commute || '',
+                queue: state.queue || '',
+                vibe: state.vibe || '都行',
+                after: state.after.slice(),
+                ts: Date.now()
+            };
+            var res = upsertMember(m);
+            try { localStorage.setItem(ME_KEY, res.id); } catch (e) {}
+            regState = null;
+            regStep = 0;
+            location.hash = '#/done';
+        });
+    }
+
+    /* ================= 口味名片 ================= */
+    function renderDone() {
+        var meId = localStorage.getItem(ME_KEY);
+        var roster = loadRoster();
+        var m = null;
+        for (var i = 0; i < roster.length; i++) if (roster[i].id === meId) { m = roster[i]; break; }
+        if (!m) { location.replace('#/register'); return; }
+
+        var code = encCode(m);
+        var codeShort = code.length > 52 ? code.slice(0, 52) + '…' : code;
+        var inv = loadInvite();
+        var receipt = '【聚餐小助手·回执】' + m.name + '：' + code;
+
+        var must = m.must || [];
+        var dishTags = (m.dishes || []).map(function (d) {
+            var isMust = must.indexOf(d) > -1;
+            return '<span class="tag ' + (isMust ? 'must' : 'green') + '">' + (isMust ? '⭐ 必吃 · ' : '') + esc(d) + '</span>';
+        }).join('');
+        if (m.dishNote) dishTags += '<span class="tag green">' + esc(m.dishNote) + '</span>';
+
+        var avoidTags = '';
+        (m.allergy || []).forEach(function (a) { avoidTags += '<span class="tag danger">⚠ 过敏：' + esc(a) + '</span>'; });
+        (m.avoid || []).forEach(function (a) { avoidTags += '<span class="tag danger">' + esc(a) + '</span>'; });
+        if (m.diet && m.diet !== '无特殊要求') avoidTags += '<span class="tag plain">' + esc(m.diet) + '</span>';
+        if (m.avoidNote) avoidTags += '<span class="tag danger">' + esc(m.avoidNote) + '</span>';
+
+        var kvItems = [
+            ['辣度', m.spice],
+            ['口味', (m.light || '都行') + (m.ma && m.ma !== '都行' ? ' · ' + m.ma : '')],
+            ['人均预算', (m.budget || '') + (m.maxPrice ? '（上限 ¥' + m.maxPrice + '）' : '')],
+            ['聚餐氛围', m.vibe || '都行']
+        ];
+        if (m.commute) kvItems.push(['通勤上限', commuteShort(m.commute)]);
+        if (m.queue) kvItems.push(['排队容忍', queueShort(m.queue)]);
+        if (m.diet && m.diet !== '无特殊要求') kvItems.push(['饮食类型', m.diet]);
+        if (m.from) kvItems.push(['出发地', m.from]);
+        var kvHTML = kvItems.map(function (kv) { return '<div class="kv"><span>' + kv[0] + '</span><b>' + esc(kv[1]) + '</b></div>'; }).join('');
+
+        var afterHTML = (m.after && m.after.length)
+            ? '<div class="idblock"><span class="k">吃完饭想干点啥</span><div class="tag-row">' + m.after.map(function (a) { return '<span class="tag plain">' + esc(a) + '</span>'; }).join('') + '</div></div>'
+            : '';
+
+        $('#view').innerHTML =
+            '<div class="page">' +
+            '<div class="done-grid">' +
+            '<div class="done-left">' +
+            '  <div class="success-head">' +
+            '    <div class="success-badge">✓</div>' +
+            '    <h1>登记成功</h1>' +
+            '    <p>你的口味名片已生成，下面选一种方式发给组织者</p>' +
+            '  </div>' +
+            '  <div class="idcard">' +
+            '    <div class="idcard-top">' +
+            '      <div class="avatar big">' + esc(m.name.slice(0, 1)) + '</div>' +
+            '      <div class="idcard-name"><h2>' + esc(m.name) + '</h2>' + (m.cls ? '<p>' + esc(m.cls) + '</p>' : '') + '</div>' +
+            '      <span class="stamp">已登记</span>' +
+            '    </div>' +
+            '    <div class="idcard-grid">' + kvHTML + '</div>' +
+            '    <div class="idblock"><span class="k">爱吃的菜系</span><div class="tag-row">' +
+            (m.cuisines || []).map(function (c) { return '<span class="tag">' + esc(c) + '</span>'; }).join('') +
+            '    </div></div>' +
+            '    <div class="idblock"><span class="k">具体想吃的菜品 / 食材（⭐ 是必吃）</span><div class="tag-row">' +
+            (dishTags || '<span class="none-text">还没填，点「修改我的登记」可以补上</span>') +
+            '    </div></div>' +
+            '    <div class="idblock"><span class="k">忌口 / 过敏 / 饮食类型</span><div class="tag-row">' +
+            (avoidTags || '<span class="none-text">无忌口，什么都能吃</span>') +
+            '    </div></div>' +
+            afterHTML +
+            '  </div>' +
+            '</div>' +
+            '<div class="done-right">' +
+            '  <div class="card">' +
+            '    <h3 class="sec-title">发给组织者</h3>' +
+            '    <p class="muted-p">' + (inv
+                ? '来自「' + esc(inv.host || '组织者') + '」的邀请：<b>' + esc(inv.title) + '</b>。点下面「一键复制回执」直接发到群里，组织者整段粘贴进主控台就能把你汇总进去。'
+                : '点一下复制回执，发到群里或发给班长 / 组织者：对方点开链接或在主控台粘贴回执，就能自动把你加入汇总。') + '</p>' +
+            '    <button type="button" class="btn btn-primary btn-block" style="margin-top:12px" id="btn-copy-receipt">📤 一键复制回执（发给组织者）</button>' +
+            '    <div class="row2" style="margin-top:10px">' +
+            '      <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-link">🔗 复制登记链接</button>' +
+            '      <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-code">📋 只要登记码</button>' +
+            '    </div>' +
+            '    <div class="code-preview" id="code-preview">' + esc(codeShort) + '</div>' +
+            '  </div>' +
+            '  <div class="btn-row">' +
+            '    <a class="btn btn-ghost btn-block" href="#/host">🖥️ 打开主控台看全员汇总</a>' +
+            '    <button type="button" class="btn btn-ghost btn-block" id="btn-next">＋ 帮下一位同学登记</button>' +
+            '    <button type="button" class="btn btn-ghost btn-block" id="btn-edit">✏️ 修改我的登记</button>' +
+            '  </div>' +
+            '</div>' +
+            '</div>' +
+            '</div>';
+
+        var view = $('#view');
+
+        $('#btn-copy-receipt', view).addEventListener('click', function () {
+            copyText(receipt, '已复制回执，发到群里就行');
+        });
+        $('#btn-copy-link', view).addEventListener('click', function () {
+            var link = location.href.split('#')[0] + '#add=' + code;
+            copyText(link, '已复制登记链接，发给组织者吧');
+        });
+        $('#btn-copy-code', view).addEventListener('click', function () {
+            copyText(code, '已复制登记码，发给组织者吧');
+        });
+        $('#btn-next', view).addEventListener('click', function () {
+            regState = null;
+            regStep = 0;
+            location.hash = '#/register';
+        });
+        $('#btn-edit', view).addEventListener('click', function () {
+            regState = regFromMember(m);
+            regStep = 0;
+            location.hash = '#/register';
+        });
+    }
+
+    /* ================= 汇总 ================= */
+    function topKey(obj) {
+        var best = null, bestV = -1;
+        Object.keys(obj).forEach(function (k) {
+            if (obj[k] > bestV) { best = k; bestV = obj[k]; }
+        });
+        return best;
+    }
+    function countBy(arr) {
+        var o = {};
+        arr.forEach(function (k) { if (k) o[k] = (o[k] || 0) + 1; });
+        return o;
+    }
+    function barRow(label, cnt, max, cls) {
+        var pct = max > 0 ? Math.round(cnt / max * 100) : 0;
+        return '<div class="bar-row' + (cls ? ' ' + cls : '') + '"><span class="bar-label">' + esc(label) + '</span>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+            '<span class="bar-num">' + cnt + '</span></div>';
+    }
+
+    function statsHTML(roster) {
+        var n = roster.length;
+        var spiceCnt = countBy(roster.map(function (m) { return m.spice; }));
+        var maCnt = countBy(roster.map(function (m) { return m.ma || ''; }).filter(function (x) { return x && x !== '都行'; }));
+        var cuCnt = countBy([].concat.apply([], roster.map(function (m) { return m.cuisines || []; })));
+        var budgetCnt = countBy(roster.map(function (m) { return m.budget; }));
+        var vibeCnt = countBy(roster.map(function (m) { return m.vibe; }));
+        var avCnt = countBy([].concat.apply([], roster.map(function (m) { return m.avoid || []; })));
+        var alCnt = countBy([].concat.apply([], roster.map(function (m) { return m.allergy || []; })));
+        var dietCnt = countBy(roster.map(function (m) { return (m.diet && m.diet !== '无特殊要求') ? m.diet : ''; }));
+        var dishCnt = countBy([].concat.apply([], roster.map(function (m) { return m.dishes || []; })));
+        var mustOwners = {};
+        roster.forEach(function (m) {
+            (m.must || []).forEach(function (d) { (mustOwners[d] = mustOwners[d] || []).push(m.name); });
+        });
+        var mustRank = Object.keys(mustOwners).sort(function (a, b) { return mustOwners[b].length - mustOwners[a].length; });
+        var mustVotes = mustRank.reduce(function (acc, k) { return acc + mustOwners[k].length; }, 0);
+        var afterCnt = countBy([].concat.apply([], roster.map(function (m) { return m.after || []; })));
+        var commuteCnt = countBy(roster.map(function (m) { return m.commute || ''; }).filter(Boolean));
+        var queueCnt = countBy(roster.map(function (m) { return m.queue || ''; }).filter(Boolean));
+        var mpList = roster.map(function (m) { return Number(m.maxPrice) || 0; }).filter(function (x) { return x > 0; });
+
+        var topBudget = topKey(budgetCnt) || '—';
+        var topCu = topKey(cuCnt) || '—';
+        var topSpice = topKey(spiceCnt) || '—';
+
+        var avRank = Object.keys(avCnt).sort(function (a, b) { return avCnt[b] - avCnt[a]; });
+        var alRank = Object.keys(alCnt).sort(function (a, b) { return alCnt[b] - alCnt[a]; });
+        var dietRank = Object.keys(dietCnt).sort(function (a, b) { return dietCnt[b] - dietCnt[a]; });
+
+        var tips = [];
+        if (topSpice) tips.push('辣度上多数人选「' + topSpice + '」——点菜以这个辣度为基准，再配几道不辣的。');
+        if (maCnt['不太能接受麻']) tips.push('有 ' + maCnt['不太能接受麻'] + ' 人不太能接受花椒的麻：点川湘 / 火锅时选鸳鸯锅或微麻少花椒。');
+        if (topCu) {
+            var cuRank = Object.keys(cuCnt).sort(function (a, b) { return cuCnt[b] - cuCnt[a]; });
+            tips.push('人气最高的菜系是「' + topCu + '」（' + cuCnt[topCu] + ' 人），选店可以优先考虑；其次是' + (cuRank[1] ? '「' + cuRank[1] + '」' : '其他'));
+        }
+        if (mustRank.length) {
+            tips.push('⭐ 必吃（选店点菜优先满足）：' + mustRank.map(function (d) { return d + '（' + mustOwners[d].join('、') + '）'; }).join('；') + '。');
+        }
+        var dishRank = Object.keys(dishCnt).sort(function (a, b) { return dishCnt[b] - dishCnt[a]; });
+        if (dishRank.length) {
+            tips.push('大家点名想吃的：' + dishRank.slice(0, 5).map(function (k) { return k + ' ×' + dishCnt[k]; }).join('、') + '，点菜时优先安排。');
+        }
+        if (topBudget) tips.push('人均预算主流是「' + topBudget + '」，订店时按这个档位筛。');
+        if (mpList.length) {
+            var mpMin = Math.min.apply(null, mpList), mpMax = Math.max.apply(null, mpList);
+            tips.push('有 ' + mpList.length + ' 人填了具体人均上限（最低 ¥' + mpMin + '、最高 ¥' + mpMax + '），订店按 ¥' + mpMin + ' 卡最稳。');
+        }
+        var commPer = COMMUTE_OPTS.filter(function (o) { return o.v !== 'any' && commuteCnt[o.v]; });
+        if (commPer.length) {
+            tips.push('能接受的通勤：' + commPer.map(function (o) { return o.short.replace('内', '') + ' ' + commuteCnt[o.v] + ' 人'; }).join('、') + '——超出范围的店会有提醒。');
+        }
+        var queueRank = Object.keys(queueCnt).sort(function (a, b) { return queueCnt[b] - queueCnt[a]; });
+        if (queueRank.length) {
+            tips.push('排队：' + queueRank.map(function (k) { return queueShort(k) + ' ×' + queueCnt[k]; }).join('、') + '。');
+        }
+        if (alRank.length) {
+            tips.push('⚠ 过敏必须记牢：' + alRank.map(function (k) { return k + '（' + alCnt[k] + '人）'; }).join('、') + '，点菜时逐一对菜单问配料。');
+        }
+        if (avRank.length) {
+            tips.push('点菜前记得提醒：' + avRank.slice(0, 5).map(function (k) { return k + '（' + avCnt[k] + '人）'; }).join('、') + '。');
+        } else if (!alRank.length) {
+            tips.push('目前没有人登记忌口 / 过敏，点菜自由度比较高。');
+        }
+        if (dietRank.length) tips.push('饮食类型：' + dietRank.map(function (k) { return k + ' ×' + dietCnt[k]; }).join('、') + '，订店时避开不合适的品类。');
+        var afterRank = Object.keys(afterCnt).sort(function (a, b) { return afterCnt[b] - afterCnt[a]; });
+        if (afterRank.length) {
+            tips.push('🍻 饭后呼声最高：' + afterRank.slice(0, 4).map(function (k) { return k + ' ×' + afterCnt[k]; }).join('、') + '——吃完别急着回宿舍。');
+        }
+
+        var spiceBars = SPICES.map(function (s) { return barRow(s, spiceCnt[s] || 0, n); }).join('');
+        var maBars = MAS.map(function (s) { return barRow(s, maCnt[s] || 0, n, 'wide'); }).join('');
+
+        var cuRankAll = Object.keys(cuCnt).sort(function (a, b) { return cuCnt[b] - cuCnt[a]; });
+        var maxCu = cuRankAll.length ? cuCnt[cuRankAll[0]] : 0;
+        var cuBars = cuRankAll.map(function (k) { return barRow(k, cuCnt[k], maxCu); }).join('');
+        var dishRankAll = Object.keys(dishCnt).sort(function (a, b) { return dishCnt[b] - dishCnt[a]; });
+        var maxDish = dishRankAll.length ? dishCnt[dishRankAll[0]] : 0;
+        var dishBars = dishRankAll.map(function (k) { return barRow(k, dishCnt[k], maxDish, 'wide'); }).join('');
+        var dishNotes = roster.filter(function (m) { return m.dishNote; }).map(function (m) {
+            return '<div class="note-line">📝 ' + esc(m.name) + '：' + esc(m.dishNote) + '</div>';
+        }).join('');
+
+        var avTags = avRank.map(function (k) {
+            return '<span class="tag danger">' + esc(k) + (avCnt[k] > 1 ? ' ×' + avCnt[k] : '') + '</span>';
+        }).join('');
+        var alTags = alRank.map(function (k) {
+            return '<span class="tag danger">⚠ 过敏：' + esc(k) + (alCnt[k] > 1 ? ' ×' + alCnt[k] : '') + '</span>';
+        }).join('');
+        var dietTags = dietRank.map(function (k) {
+            return '<span class="tag plain">' + esc(k) + (dietCnt[k] > 1 ? ' ×' + dietCnt[k] : '') + '</span>';
+        }).join('');
+        var notes = roster.filter(function (m) { return m.avoidNote; }).map(function (m) {
+            return '<div class="note-line">📝 ' + esc(m.name) + '：' + esc(m.avoidNote) + '</div>';
+        }).join('');
+
+        var commuteBars = COMMUTE_OPTS.map(function (o) { return barRow(o.short, commuteCnt[o.v] || 0, n, 'wide'); }).join('');
+        var queueBars = QUEUE_OPTS.map(function (o) { return barRow(o.short, queueCnt[o.v] || 0, n, 'wide'); }).join('');
+        var afterRankAll = Object.keys(afterCnt).sort(function (a, b) { return afterCnt[b] - afterCnt[a]; });
+        var maxAfter = afterRankAll.length ? afterCnt[afterRankAll[0]] : 0;
+        var afterBars = afterRankAll.map(function (k) { return barRow(k, afterCnt[k], maxAfter, 'wide'); }).join('');
+
+        var topVibes = topKey(vibeCnt);
+        var vibeNote = topVibes && topVibes !== '都行' ? '大家更偏好「' + topVibes + '」的氛围。' : '';
+
+        var mustHTML = mustRank.length
+            ? mustRank.map(function (d) {
+                return '<div class="must-line"><b>⭐ ' + esc(d) + '</b><span>' + esc(mustOwners[d].join('、')) + ' 想吃</span></div>';
+            }).join('')
+            : '<p class="muted-p">还没有人标 ⭐ 必吃。登记第 3 步在选中的菜里点一下 ⭐，把「最想吃」的单独拎出来。</p>';
+
+        var avoidHTML = (alTags || avTags || dietTags)
+            ? (alTags ? '<div class="tag-row">' + alTags + '</div>' : '') +
+              (avTags ? '<div class="tag-row" style="margin-top:8px">' + avTags + '</div>' : '') +
+              (dietTags ? '<div class="tag-row" style="margin-top:8px">' + dietTags + '</div>' : '') +
+              notes
+            : '<p class="muted-p">目前还没有人登记忌口 / 过敏 / 饮食类型。</p>' + notes;
+
+        return '<div class="stat-grid">' +
+            '<div class="stat-tile"><span>已登记人数</span><b>' + n + '<small> 人</small></b></div>' +
+            '<div class="stat-tile"><span>主流预算</span><b class="small">' + esc(topBudget) + '</b></div>' +
+            '<div class="stat-tile"><span>人气菜系</span><b class="small">' + esc(topCu) + '</b></div>' +
+            '<div class="stat-tile"><span>辣度主流</span><b class="small">' + esc(topSpice) + '</b></div>' +
+            '</div>' +
+            '<div class="dash-grid">' +
+            '<div class="card"><h3 class="sec-title">聚餐参考</h3><ul class="tips">' +
+            tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') +
+            '</ul>' + (vibeNote ? '<p class="muted-p" style="margin-top:10px">' + esc(vibeNote) + '</p>' : '') + '</div>' +
+            '<div class="card"><h3 class="sec-title">辣度分布</h3>' + spiceBars +
+            '<h4 class="sub-title">能不能吃麻</h4>' + maBars + '</div>' +
+            '<div class="card"><h3 class="sec-title">⭐ 这次必吃的菜（' + mustVotes + ' 票）</h3>' + mustHTML + '</div>' +
+            '<div class="card"><h3 class="sec-title">菜系人气</h3>' + (cuBars || '<p class="muted-p">暂无</p>') +
+            '<h4 class="sub-title">具体菜品 / 食材人气</h4>' +
+            (dishBars || (dishNotes ? '' : '<p class="muted-p">还没有人登记具体菜品，登记时选上「铁锅炖、鸡鸭鹅」这类就会出现在这里。</p>')) + dishNotes +
+            '</div>' +
+            '<div class="card"><h3 class="sec-title">忌口 · 过敏 · 饮食类型</h3>' + avoidHTML + '</div>' +
+            '<div class="card"><h3 class="sec-title">通勤 · 排队 · 饭后安排</h3>' +
+            '<h4 class="sub-title">能接受的最远通勤</h4>' + commuteBars +
+            '<h4 class="sub-title">排队容忍度</h4>' + queueBars +
+            '<h4 class="sub-title">吃完饭想干点啥</h4>' + (afterBars || '<p class="muted-p">还没有人填饭后安排。</p>') +
+            '</div>' +
+            '</div>' +
+            '<a class="btn btn-ghost btn-block pick-link" href="#/pick">🎯 用选店助手挑餐厅 →</a>';
+    }
+
+    function memberHTML(m) {
+        m = normalizeMember(m);
+        var tags = '<span class="tag">🌶 ' + esc(m.spice) + '</span>' +
+            '<span class="tag plain">' + esc(m.light || '都行') + '</span>' +
+            (m.ma && m.ma !== '都行' ? '<span class="tag plain">' + esc(m.ma) + '</span>' : '') +
+            '<span class="tag">💰 ' + esc(budgetText(m)) + '</span>' +
+            (m.commute && m.commute !== 'any' ? '<span class="tag plain">🚏 ' + esc(commuteShort(m.commute)) + '</span>' : '') +
+            (m.queue && m.queue !== 'any' ? '<span class="tag plain">⏳ ' + esc(queueShort(m.queue)) + '</span>' : '') +
+            '<span class="tag plain">' + esc(m.vibe || '都行') + '</span>' +
+            (m.diet && m.diet !== '无特殊要求' ? '<span class="tag plain">🥗 ' + esc(m.diet) + '</span>' : '');
+        var cu = (m.cuisines || []).map(function (c) { return '<span class="tag green">' + esc(c) + '</span>'; }).join('');
+        var must = m.must || [];
+        var ds = (m.dishes || []).map(function (d) {
+            var isMust = must.indexOf(d) > -1;
+            return '<span class="tag ' + (isMust ? 'must' : '') + '">' + (isMust ? '⭐ ' : '') + esc(d) + '</span>';
+        }).join('');
+        if (m.dishNote) ds += '<span class="tag">' + esc(m.dishNote) + '</span>';
+        var av = '';
+        (m.allergy || []).forEach(function (a) { av += '<span class="tag danger">⚠ 过敏：' + esc(a) + '</span>'; });
+        (m.avoid || []).forEach(function (a) { av += '<span class="tag danger">' + esc(a) + '</span>'; });
+        if (m.avoidNote) av += '<span class="tag danger">' + esc(m.avoidNote) + '</span>';
+        var af = (m.after || []).map(function (a) { return '<span class="tag plain">' + esc(a) + '</span>'; }).join('');
+        var sub = [m.cls, m.from ? ('从 ' + m.from + ' 出发') : ''].filter(Boolean).join(' · ');
+        return '<div class="member">' +
+            '<div class="member-head">' +
+            '<div class="avatar">' + esc(m.name.slice(0, 1)) + '</div>' +
+            '<div class="member-info"><b>' + esc(m.name) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>' +
+            '<button type="button" class="del-btn" data-del="' + esc(m.id) + '">移除</button>' +
+            '</div>' +
+            '<div class="tag-row">' + tags + '</div>' +
+            '<div class="tag-row">' + cu + '</div>' +
+            (ds ? '<div class="tag-row">' + ds + '</div>' : '') +
+            (av ? '<div class="tag-row">' + av + '</div>' : '') +
+            (af ? '<div class="tag-row"><span class="none-text" style="font-size:11.5px">饭后：</span>' + af + '</div>' : '') +
+            '</div>';
+    }
+
+    function renderHost() {
+        var roster = loadRoster();
+        var ev = loadEvent();
+        var expected = loadExpected();
+        var decided = loadDecided();
+        var cands = loadCands();
+        var inviteText = inviteTextOf(ev);
+
+        /* 应到 / 已交 */
+        var namesIn = {};
+        roster.forEach(function (m) { namesIn[m.name] = 1; });
+        var expSet = {};
+        expected.forEach(function (n) { expSet[n] = 1; });
+        var doneNames = expected.filter(function (n) { return namesIn[n]; });
+        var missNames = expected.filter(function (n) { return !namesIn[n]; });
+        var extraNames = roster.filter(function (m) { return !expSet[m.name]; }).map(function (m) { return m.name; });
+
+        var html = '<div class="page">' +
+            '<div class="page-head"><h1>🖥️ 主控制台</h1><p>组织者专用 · 发邀请 → 回收回执 → 看谁没交 → 全员汇总 + 选店进度（数据只保存在本机浏览器）</p></div>' +
+
+            /* 局名 */
+            '<div class="card">' +
+            '<h3 class="sec-title">这次聚会的局名</h3>' +
+            '<div class="host-title-row">' +
+            '<input class="input" id="host-event-title" maxlength="20" autocomplete="off" placeholder="比如：周五宿舍聚餐" value="' + esc(ev.title) + '">' +
+            '<input class="input" id="host-event-host" maxlength="10" autocomplete="off" placeholder="组织者称呼（选填）" value="' + esc(ev.host) + '">' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="btn-save-event">保存局名</button>' +
+            '</div>' +
+            '<p class="host-note">局名和组织者称呼会写进邀请文案 / 邀请链接里，改完点「保存局名」。</p>' +
+            '</div>' +
+
+            /* ① 发邀请 */
+            '<div class="card">' +
+            '<h3 class="sec-title">① 发邀请给同学</h3>' +
+            '<p class="muted-p">把下面的邀请文案复制到班级群 / 宿舍群，同学点开链接会进入「带邀请的登记页」；填完点一下「一键复制回执」发回群里。</p>' +
+            '<div class="host-invite-box" id="host-invite-text">' + esc(inviteText) + '</div>' +
+            '<div class="host-actions">' +
+            '<button type="button" class="btn btn-primary btn-sm" id="btn-copy-invite">📋 复制邀请文案（含链接）</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="btn-copy-invlink">🔗 只复制邀请链接</button>' +
+            '</div>' +
+            '<p class="host-note">说明：这是纯本地网页、没有服务器，同学填完不会自动出现在这里——需要他们把「回执」发回群里，你在第 ② 步整段粘贴回收。</p>' +
+            '</div>' +
+
+            /* ② 回收登记 */
+            '<div class="card">' +
+            '<h3 class="sec-title">② 回收登记回执（一次导入多人）</h3>' +
+            '<p class="muted-p">把群里同学发回来的回执 / 登记链接 / FJ1. 登记码整段粘贴进来，一人一行、混着聊天记录都行，点一下自动识别所有人并按名字去重（同名会更新）。</p>' +
+            '<textarea class="input import-area" id="import-area" rows="4" placeholder="在这里粘贴群里的回执 / 登记链接 / FJ1. 登记码…"></textarea>' +
+            '<button type="button" class="btn btn-primary btn-block" id="btn-import">📥 一键导入全部回执</button>' +
+            (function () {
+                if (!lastImport) return '';
+                var bits = [];
+                if (lastImport.added) bits.push('新增 ' + lastImport.added + ' 人');
+                if (lastImport.updated) bits.push('更新 ' + lastImport.updated + ' 人');
+                if (!bits.length) bits.push('没有新增');
+                var h = '上次导入：' + bits.join('、') + (lastImport.names && lastImport.names.length ? '（' + esc(lastImport.names.slice(0, 10).join('、')) + (lastImport.names.length > 10 ? ' 等' : '') + '）' : '');
+                if (lastImport.bad) h += '，另有 ' + lastImport.bad + ' 条没认出来（可能复制不全）';
+                return '<div class="host-import-res' + (lastImport.bad ? ' bad' : '') + '" id="host-import-res">' + h + '</div>';
+            })() +
+            '</div>' +
+
+            '<div class="host-grid">' +
+            /* ③ 参与名单 */
+            '<div class="card">' +
+            '<h3 class="sec-title">③ 谁交了 / 谁还没交</h3>' +
+            (expected.length
+                ? '<div class="prog-track"><div class="prog-fill" style="width:' + Math.round(doneNames.length / expected.length * 100) + '%"></div></div>' +
+                  '<p class="muted-p">已交 <b>' + doneNames.length + '</b> / 应到 ' + expected.length + ' 人' + (missNames.length ? '，还差 ' + missNames.length + ' 人' : '，全员到齐 🎉') + '</p>' +
+                  '<div class="person-chips">' +
+                  doneNames.map(function (n) { return '<span class="person-chip ok">✓ ' + esc(n) + '</span>'; }).join('') +
+                  missNames.map(function (n) { return '<span class="person-chip todo">' + esc(n) + '</span>'; }).join('') +
+                  extraNames.map(function (n) { return '<span class="person-chip extra">' + esc(n) + '（名单外）</span>'; }).join('') +
+                  '</div>' +
+                  (missNames.length ? '<div class="host-actions"><button type="button" class="btn btn-ghost btn-sm" id="btn-copy-remind">📋 复制催填文案</button></div>' : '')
+                : '<p class="muted-p">还没设应到名单。把这次要叫的同学名字填在下面（用顿号、逗号或空格隔开），就能看出谁交了、谁还没交。</p>' +
+                  (roster.length ? '<div class="person-chips">' + extraNames.map(function (n) { return '<span class="person-chip ok">✓ ' + esc(n) + '</span>'; }).join('') + '</div>' : '')) +
+            '<div class="field" style="margin-top:12px"><div class="flabel"><span>应到名单</span><small>用顿号 / 逗号 / 空格隔开</small></div>' +
+            '<input class="input" id="host-expected-input" maxlength="300" autocomplete="off" placeholder="比如：小王、小李、张三、李四" value="' + esc(expected.join('、')) + '"></div>' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="btn-save-expected">保存应到名单</button>' +
+            '</div>' +
+
+            /* ④ 选店进度 */
+            (function () {
+                var h = '<div class="card"><h3 class="sec-title">④ 选店进度</h3>';
+                if (decided) {
+                    h += '<div class="host-goal"><div><b>✅ 本局已拍板：' + esc(decided.name) + '</b><span>' + (decided.price ? '人均 ¥' + decided.price + ' · ' : '') + '在主控台 / 选店助手都能看到</span></div></div>';
+                }
+                if (roster.length && cands.length) {
+                    var sc = currentScored();
+                    h += sc.slice(0, 3).map(function (it, i) {
+                        return '<div class="top3-row"><span class="rk">' + (i + 1) + '</span><span class="nm">' + esc(it.cand.name) + '<span class="cand-tag ' + it.sc.tagCls + '">' + it.sc.tag + '</span></span><span class="sc">' + it.sc.total + '</span></div>';
+                    }).join('');
+                    var warns = '';
+                    sc.slice(0, 6).forEach(function (it) {
+                        (it.sc.warnings || []).slice(0, 2).forEach(function (w) {
+                            warns += '<div class="note-line">⚠ ' + esc(it.cand.name) + '：' + esc(w) + '</div>';
+                        });
+                    });
+                    if (warns) h += '<h4 class="sub-title">避雷提醒（按当前候选）</h4>' + warns;
+                    h += '<p class="host-note">排行来自「选店助手」里已加入的 ' + cands.length + ' 家候选和 6 项匹配度；点进去能改候选、细分自助、拍板。</p>' +
+                        '<div class="host-actions"><a class="btn btn-ghost btn-sm" href="#/pick">🎯 去选店助手挑店 / 拍板 →</a></div>';
+                } else {
+                    h += '<p class="muted-p">还没加入候选餐厅。到「选店助手」一键加入周边候选或手动加店，这里就会显示匹配度排行、避雷提醒和拍板结果。</p>' +
+                        '<div class="host-actions"><a class="btn btn-ghost btn-sm" href="#/pick">🎯 去选店助手挑店 →</a></div>';
+                }
+                h += '</div>';
+                return h;
+            })() +
+            '</div>' +
+
+            /* ⑤ 全员汇总 */
+            (roster.length
+                ? '<h3 class="sec-title" style="margin:6px 2px 10px">⑤ 全员口味汇总（' + roster.length + ' 人）</h3>' + statsHTML(roster) +
+                  '<div class="card"><h3 class="sec-title">成员名单（' + roster.length + '）</h3>' +
+                  '<div class="member-grid">' + roster.map(memberHTML).join('') + '</div></div>'
+                : '<div class="card empty-card">' +
+                  '<div class="empty-emoji">🍽️</div>' +
+                  '<h3>还没有人登记</h3>' +
+                  '<p>先发邀请给同学；收到回执后在「② 回收登记回执」里整段粘贴导入，这里就会出现全员口味汇总、成员名单和点菜参考。也可以自己先点「去登记」填一条试试。</p>' +
+                  '<a class="btn btn-primary btn-block" href="#/register">去登记</a>' +
+                  '</div>') +
+
+            /* 数据备份 */
+            '<div class="card">' +
+            '<h3 class="sec-title">数据备份</h3>' +
+            '<div class="row2">' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="btn-export">复制全部 JSON</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" id="btn-download">下载 JSON 备份</button>' +
+            '</div>' +
+            '<button type="button" class="text-danger" id="btn-clear">清空全部登记</button>' +
+            '</div>' +
+
+            '</div>';
+        $('#view').innerHTML = html;
+        bindHost();
+    }
+
+    function bindHost() {
+        var view = $('#view');
+
+        $$('[data-del]', view).forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var id = btn.getAttribute('data-del');
+                var r = loadRoster();
+                var target = null;
+                for (var i = 0; i < r.length; i++) if (r[i].id === id) target = r[i];
+                if (!target) return;
+                if (!confirm('确定移除「' + target.name + '」的登记吗？')) return;
+                saveRoster(r.filter(function (x) { return x.id !== id; }));
+                if (localStorage.getItem(ME_KEY) === id) localStorage.removeItem(ME_KEY);
+                renderHost();
+                window.scrollTo(0, 0);
+                toast('已移除 ' + target.name);
+            });
+        });
+
+        // 保存局名（写进邀请文案 / 邀请链接）
+        var btnSaveEvent = $('#btn-save-event', view);
+        if (btnSaveEvent) btnSaveEvent.addEventListener('click', function () {
+            var t = ($('#host-event-title', view).value || '').trim();
+            var h = ($('#host-event-host', view).value || '').trim();
+            if (!t) { toast('给这次聚会起个局名吧，比如「周五宿舍聚餐」'); return; }
+            saveEvent({ title: t.slice(0, 20), host: h.slice(0, 10) });
+            renderHost();
+            toast('已保存局名：' + t);
+        });
+
+        // 复制邀请文案 / 只复制邀请链接
+        var btnCopyInvite = $('#btn-copy-invite', view);
+        if (btnCopyInvite) btnCopyInvite.addEventListener('click', function () {
+            copyText(inviteTextOf(loadEvent()), '已复制邀请文案，去群里粘贴发出去吧');
+        });
+        var btnCopyInvLink = $('#btn-copy-invlink', view);
+        if (btnCopyInvLink) btnCopyInvLink.addEventListener('click', function () {
+            copyText(inviteLinkOf(loadEvent()), '已复制邀请链接');
+        });
+
+        var btnImport = $('#btn-import', view);
+        if (btnImport) btnImport.addEventListener('click', function () {
+            var ta = $('#import-area', view);
+            var text = (ta.value || '').trim();
+            if (!text) { toast('先把回执 / 登记码粘贴进来'); return; }
+            var codes = text.match(/FJ1\.[A-Za-z0-9\-_]+/g) || [];
+            if (!codes.length) { toast('没找到回执里的登记码（FJ1. 开头），请检查是否完整复制'); return; }
+            var added = 0, updated = 0, bad = 0, names = [], seen = {};
+            codes.forEach(function (c) {
+                var m = decCode(c);
+                if (!m) { bad++; return; }
+                var res = upsertMember(m);
+                if (seen[m.name]) return; // 同一个人重复出现只算一次，后一条为准
+                seen[m.name] = 1;
+                names.push(m.name);
+                if (res.updated) updated++; else added++;
+            });
+            if (names.length === 0) { toast('登记码无法识别，请让同学重新复制回执'); return; }
+            lastImport = { added: added, updated: updated, bad: bad, names: names, ts: Date.now() };
+            renderHost();
+            toast('已导入 ' + (added + updated) + ' 人' + (updated ? '（更新 ' + updated + ' 人）' : '') + (bad ? '，' + bad + ' 条无效' : ''));
+        });
+
+        // 保存应到名单
+        var btnSaveExp = $('#btn-save-expected', view);
+        if (btnSaveExp) btnSaveExp.addEventListener('click', function () {
+            var names = splitNames($('#host-expected-input', view).value);
+            saveExpected(names);
+            renderHost();
+            toast(names.length ? '已保存应到名单（' + names.length + ' 人）' : '应到名单已清空');
+        });
+
+        // 复制催填文案
+        var btnRemind = $('#btn-copy-remind', view);
+        if (btnRemind) btnRemind.addEventListener('click', function () {
+            var ev2 = loadEvent();
+            var roster2 = loadRoster();
+            var inMap = {};
+            roster2.forEach(function (m) { inMap[m.name] = 1; });
+            var miss = loadExpected().filter(function (n) { return !inMap[n]; });
+            if (!miss.length) { toast('应到的人都交齐了'); return; }
+            copyText('【' + ev2.title + '】口味登记还差：' + miss.join('、') + '\n点开 5 步约 1 分钟填完，填完点「一键复制回执」发回群里～\n' + inviteLinkOf(ev2), '已复制催填文案，发到群里吧');
+        });
+
+        var btnExport = $('#btn-export', view);
+        if (btnExport) btnExport.addEventListener('click', function () {
+            copyText(JSON.stringify(loadRoster(), null, 2), '已复制全部登记 JSON');
+        });
+
+        var btnDownload = $('#btn-download', view);
+        if (btnDownload) btnDownload.addEventListener('click', function () {
+            var blob = new Blob([JSON.stringify(loadRoster(), null, 2)], { type: 'application/json' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = '聚餐口味登记.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+            toast('已开始下载 JSON 备份');
+        });
+
+        var btnClear = $('#btn-clear', view);
+        if (btnClear) btnClear.addEventListener('click', function () {
+            if (!confirm('确定清空本机上的全部登记吗？此操作不可撤销。')) return;
+            saveRoster([]);
+            localStorage.removeItem(ME_KEY);
+            saveDecided(null);
+            lastImport = null;
+            renderHost();
+            toast('已清空全部登记');
+        });
+    }
+
+    /* ================= 选店助手页面 ================= */
+    /* —— 店铺档案小模块 —— */
+    function factBitsHTML(c) {
+        var m = candMeta2(c);
+        var bits = [];
+        if (m.rating) bits.push('<span class="stars">★ ' + m.rating + '</span>');
+        if (m.reviewsText) bits.push('<span>' + esc(m.reviewsText) + '</span>');
+        if (m.hours) bits.push('<span>🕒 ' + esc(m.hours) + '</span>');
+        return bits.length ? '<div class="cand-facts">' + bits.join('') + '</div>' : '';
+    }
+    function specialsNamesHTML(c, hitNames) {
+        var sp = candSpecials(c);
+        if (!sp.length) return '';
+        return '<div class="cand-specials">招牌：' + sp.slice(0, 8).map(function (s) {
+            var isHit = hitNames && hitNames.indexOf(s.n) > -1;
+            return '<span class="sp-tag' + (isHit ? ' hit' : '') + '" title="' + esc(s.d || s.n) + '">' + esc(s.n) + '</span>';
+        }).join('') + '</div>';
+    }
+    function dealsTagsHTML(c) {
+        var m = candMeta2(c);
+        var h = '';
+        if (m.deals && m.deals.length) {
+            h += '<div class="cand-deals">💰 参考团购：' + m.deals.slice(0, 3).map(function (d) { return esc(d.n) + ' ¥' + d.p; }).join(' · ') + '</div>';
+        }
+        if (m.tags && m.tags.length) {
+            h += '<div class="cand-tags">' + m.tags.map(function (t) { return '<span class="ctag">' + esc(t) + '</span>'; }).join('') + '</div>';
+        }
+        return h;
+    }
+    /* 自助店的「形态 + 主打品类」档案行 */
+    function candFacetsHTML(c) {
+        var bf = candBuffetForm(c), fx = candFocus(c);
+        if (!bf && !fx.length) return '';
+        var h = '<div class="cand-facets">';
+        if (bf) h += '<span><b>自助形态：</b>' + esc(bf) + '</span>';
+        if (fx.length) {
+            h += '<span class="facet-focus"><b>主打：</b>' + fx.map(function (f) {
+                var hit = pickDish === '自助餐' && pickBuffetFocus === f;
+                return '<span class="ftag' + (hit ? ' hit' : '') + '">' + esc(f) + '</span>';
+            }).join('') + '</span>';
+        }
+        h += '</div>';
+        return h;
+    }
+
+    function candHTML(item, roster, dishMode, hitHTML) {
+        var c = item.cand;
+        var sc = item.sc;
+        var reasons = sc.reasons.slice(0, 4).map(function (r) { return '<div>✓ ' + esc(r) + '</div>'; }).join('');
+        var warns = sc.warnings.map(function (w) { return '<div class="warn">⚠ ' + esc(w) + '</div>'; }).join('');
+        var hitNames = [];
+        var dishHit = '';
+        if (hitHTML) {
+            dishHit = hitHTML;
+        } else if (dishMode && pickDish) {
+            hitNames = specialsFor(c, pickDish);
+            var info = candDishInfo(c)[pickDish] || '';
+            var txt = hitNames.length ? hitNames.join('、') : (info || pickDish);
+            dishHit = '<div class="dish-hit">这家的「' + esc(pickDish) + '」：<b>' + esc(txt) + '</b>' + (hitNames.length || info ? '' : '（店名 / 备注 / 菜系里对上的）') + '</div>';
+        }
+        return '<div class="cand">' +
+            '<div class="cand-head">' +
+            '<div class="cand-title">' + esc(c.name) + '<span class="cand-tag ' + sc.tagCls + '">' + sc.tag + '</span></div>' +
+            '<div class="cand-score"><b>' + sc.total + '</b><span>匹配度</span></div>' +
+            '</div>' +
+            '<div class="cand-meta">' + esc(c.cuisine) + ' · 人均 ¥' + c.price + (c.area ? ' · ' + esc(c.area) : '') + ' · 口味' + esc(candLight(c).replace('友好', '')) + '</div>' +
+            factBitsHTML(c) +
+            dishHit +
+            candFacetsHTML(c) +
+            (c.note ? '<div class="cand-note">' + esc(c.note) + '</div>' : '') +
+            specialsNamesHTML(c, hitNames) +
+            dealsTagsHTML(c) +
+            commuteBlockHTML(c, roster) +
+            '<div class="cand-cost">💰 <b>' + roster.length + ' 人餐费估算：' + fmtMoney(c.price * roster.length) + '</b>（人均 ¥' + c.price + ' × ' + roster.length + ' 人，不含通勤）</div>' +
+            '<div class="cand-metrics"><span>菜系 ' + sc.cuisinePct + '%</span><span>预算 ' + sc.budgetPct + '%</span><span>辣度 ' + sc.spicePct + '%</span><span>忌口 ' + sc.safePct + '%</span><span>口味 ' + sc.lightPct + '%</span><span>想吃 ' + sc.dishPct + '%</span></div>' +
+            '<div class="cand-lines">' + reasons + warns + '</div>' +
+            '<button type="button" class="cand-del" data-delcand="' + esc(c.id) + '">移除这家</button>' +
+            '</div>';
+    }
+
+    /* 菜品标签的外层名字：如「鸡（大盘鸡/黄焖鸡）」→ 鸡；「虾蟹 / 小龙虾」→ 虾蟹、小龙虾。
+       括号里的具体菜名不参与标签级搜索——必须店铺的招牌菜真的对上（如新疆大盘鸡）才算，避免搜“大盘鸡”把“花雕醉鸡”也带出来 */
+    function tagAliasOf(t) {
+        return String(t).replace(/（.*?）/g, '').split('/').map(function (x) { return x.trim(); }).filter(Boolean);
+    }
+
+    /* 关键词匹配：搜“鸡”时排除鸡蛋、鸡精这类并不是鸡肉的词 */
+    function kwTest(text, kw) {
+        text = String(text || '').toLowerCase();
+        kw = String(kw || '').toLowerCase();
+        if (!kw) return false;
+        if (kw === '鸡') text = text.replace(/鸡蛋|鸡精|鸡腿菇|鸡毛菜/g, '');
+        return text.indexOf(kw) > -1;
+    }
+
+    /* 搜具体菜名：具体招牌菜 / 菜品说明 / 菜品标签外层名 / 店名 / 菜系 / 备注 / 店铺标签 / 团购名 */
+    function searchCand(c, q) {
+        var kw = String(q || '').trim().toLowerCase();
+        if (!kw) return { hit: false, names: [], tagHit: [], fieldHit: [] };
+        var names = [], tagHit = [], fieldHit = [];
+        candSpecials(c).forEach(function (s) {
+            if (kwTest(s.n + ' ' + (s.d || ''), kw) && names.indexOf(s.n) < 0) names.push(s.n);
+        });
+        if (!names.length) {
+            var info = candDishInfo(c);
+            Object.keys(info).forEach(function (k) {
+                var v = String(info[k] || '');
+                if (kwTest(v, kw) && names.indexOf(v) < 0) names.push(v);
+            });
+        }
+        candDishTags(c).forEach(function (t) {
+            var alias = tagAliasOf(t);
+            var ok = alias.some(function (a) { return a.toLowerCase().indexOf(kw) > -1; });
+            if (ok && tagHit.indexOf(t) < 0) tagHit.push(t);
+        });
+        if (kwTest(c.name, kw)) fieldHit.push('店名');
+        if (kwTest(c.cuisine, kw)) fieldHit.push('菜系');
+        if (kwTest(c.note, kw)) fieldHit.push('备注');
+        var m = candMeta2(c);
+        if (kwTest((m.tags || []).join(' '), kw)) fieldHit.push('店铺标签');
+        if (kwTest(candBuffetForm(c), kw)) fieldHit.push('自助形态');
+        if (kwTest(candFocus(c).join(' '), kw)) fieldHit.push('主打品类');
+        (m.deals || []).forEach(function (d) {
+            if (kwTest(d.n, kw)) fieldHit.push('团购');
+        });
+        fieldHit = fieldHit.filter(function (x, i, a) { return a.indexOf(x) === i; });
+        return { hit: !!(names.length || tagHit.length || fieldHit.length), names: names, tagHit: tagHit, fieldHit: fieldHit };
+    }
+    function searchHitText(r) {
+        var parts = [];
+        if (r.names.length) parts.push('对上的菜：<b>' + esc(r.names.slice(0, 4).join('、')) + '</b>');
+        if (r.tagHit.length) parts.push('对上的标签：<b>' + esc(r.tagHit.join('、')) + '</b>');
+        if (r.fieldHit.length) parts.push(esc(r.fieldHit.join(' / ')) + '里有这个词');
+        return parts.join('　');
+    }
+
+    /* 「按想吃的菜推荐」结果区：搜索词优先 → 已选菜品 → 引导 */
+    function dishResultsHTML(scored, roster) {
+        var q = String(pickQuery || '').trim();
+        var h = '';
+        if (q) {
+            var hits = [];
+            scored.forEach(function (it) { var r = searchCand(it.cand, q); if (r.hit) hits.push({ it: it, r: r }); });
+            h += '<div class="card"><h3 class="sec-title">搜「<span class="dish-query-echo">' + esc(q) + '</span>」的店（' + hits.length + ' 家）</h3>' +
+                '<p class="muted-p">按具体菜名（大盘鸡、烤鸭、酸菜鱼、榴莲披萨…）、菜品标签、店名、菜系、自助形态 / 主打品类和备注搜，排序用全员 6 项口味匹配度。</p>';
+            if (!hits.length) {
+                h += '<div class="dish-empty"><div class="empty-emoji">🔍</div><h3>候选里没搜到「' + esc(q) + '」</h3>' +
+                    '<p>换个更短的关键词试试（比如“鸡”“鱼”“鸭”“自助”），或在右边手动添加一家候选餐厅，备注写上招牌菜。</p></div>';
+            } else {
+                h += hits.map(function (x) {
+                    return candHTML(x.it, roster, false, '<div class="dish-hit">' + searchHitText(x.r) + '</div>');
+                }).join('');
+            }
+            h += '</div>';
+            return h;
+        }
+        if (!pickDish) {
+            return '<div class="card empty-card dish-empty"><div class="empty-emoji">🍗</div><h3>先选一样想吃的，或直接搜菜名</h3>' +
+                '<p>比如点「鸡（大盘鸡/黄焖鸡）」，能看到有哪几家有鸡、各家是什么鸡（新疆大盘鸡、花雕醉鸡、沐锦烧鸡…）；也可以在上面搜“烤鸭”“酸菜鱼”“榴莲披萨”这类具体菜。</p></div>';
+        }
+        var dishCnt = countBy([].concat.apply([], roster.map(function (m) { return m.dishes || []; })));
+        var matches = scored.filter(function (it) { return candDishTags(it.cand).indexOf(pickDish) > -1; });
+        var nWant = dishCnt[pickDish] || 0;
+        var isBuffet = pickDish === '自助餐';
+        var formCnt = {}, focusCnt = {};
+        if (isBuffet) {
+            matches.forEach(function (it) {
+                var bf = candBuffetForm(it.cand);
+                if (bf) formCnt[bf] = (formCnt[bf] || 0) + 1;
+                candFocus(it.cand).forEach(function (f) { focusCnt[f] = (focusCnt[f] || 0) + 1; });
+            });
+            if (pickBuffetForm && !formCnt[pickBuffetForm]) pickBuffetForm = '';
+            if (pickBuffetFocus && !focusCnt[pickBuffetFocus]) pickBuffetFocus = '';
+        }
+        var shown = matches.filter(function (it) {
+            if (!isBuffet) return true;
+            if (pickBuffetForm && candBuffetForm(it.cand) !== pickBuffetForm) return false;
+            if (pickBuffetFocus && candFocus(it.cand).indexOf(pickBuffetFocus) < 0) return false;
+            return true;
+        });
+        h += '<div class="card"><h3 class="sec-title">想吃「' + esc(pickDish) + '」的店（' + matches.length + ' 家）</h3>' +
+            '<p class="muted-p">' + (isBuffet ? '自助餐再往下分两层：先看「自助的哪种」（小火锅 / 烤肉 / 烧烤涮锅 / 日料 / 西餐），再看「主打什么」（牛羊肉、海鲜、火锅涮菜、甜品水果…）。' : '') +
+            (nWant ? '登记里有 ' + nWant + ' 位同学也点了这个。' : '登记里还没人点这个，先当作参考。') +
+            '排序用 6 项口味匹配度（菜系 25%、预算 20%、辣度 20%、忌口 15%、口味轻重 10%、想吃的菜 10%）。</p>';
+        if (isBuffet) {
+            var formOpts = BUFFET_FORMS.filter(function (f) { return formCnt[f]; });
+            var focusOpts = FOCUS_OPTS.filter(function (f) { return focusCnt[f]; });
+            var filterTxt = [pickBuffetForm, pickBuffetFocus].filter(Boolean).join(' + ');
+            h += '<div class="sub-filter">' +
+                '<div class="sub-row"><span class="sub-label">自助的哪种？</span>' +
+                '<button type="button" class="sub-chip' + (!pickBuffetForm ? ' on' : '') + '" data-subform="">全部</button>' +
+                formOpts.map(function (f) {
+                    return '<button type="button" class="sub-chip' + (pickBuffetForm === f ? ' on' : '') + '" data-subform="' + esc(f) + '">' + esc(f) + '<i>×' + formCnt[f] + '</i></button>';
+                }).join('') +
+                '</div><div class="sub-row"><span class="sub-label">主打什么？</span>' +
+                '<button type="button" class="sub-chip' + (!pickBuffetFocus ? ' on' : '') + '" data-subfocus="">不限</button>' +
+                focusOpts.map(function (f) {
+                    return '<button type="button" class="sub-chip' + (pickBuffetFocus === f ? ' on' : '') + '" data-subfocus="' + esc(f) + '">' + esc(f) + '<i>×' + focusCnt[f] + '</i></button>';
+                }).join('') +
+                '</div>' +
+                (filterTxt ? '<div class="sub-note">当前筛选：' + esc(filterTxt) + ' → ' + shown.length + ' 家</div>' : '') +
+                '</div>';
+        }
+        if (!matches.length) {
+            h += '<div class="dish-empty"><div class="empty-emoji">🔍</div><h3>候选里还没有带「' + esc(pickDish) + '」的店</h3>' +
+                '<p>可以在右边「手动添加候选餐厅」加一家，店名或备注写上招牌菜（比如“大盘鸡”“烤鸭”“铁锅炖”），会自动认出来；或者换一样想吃的试试。</p></div>';
+        } else if (!shown.length) {
+            h += '<div class="dish-empty"><div class="empty-emoji">🔍</div><h3>没有同时满足这两个条件的自助</h3>' +
+                '<p>上面换个形态或主打品类试试，点「全部 / 不限」可以取消筛选。</p></div>';
+        } else {
+            h += shown.map(function (it) { return candHTML(it, roster, true); }).join('');
+        }
+        h += '</div>';
+        return h;
+    }
+
+    /* 「按想吃的菜推荐」左栏：搜索框 + 选食材/菜 → 筛出有这道菜的候选 → 按口味匹配度排 */
+    function dishModeMainHTML(scored, roster) {
+        var dishCnt = countBy([].concat.apply([], roster.map(function (m) { return m.dishes || []; })));
+        var hotRank = Object.keys(dishCnt).sort(function (a, b) { return dishCnt[b] - dishCnt[a]; });
+
+        var h = '<div class="card">' +
+            '<h3 class="sec-title">想吃点什么？</h3>' +
+            '<p class="muted-p">按食材 / 做法选（鸡、鸭、鹅、铁锅炖…），或者直接搜具体菜名（大盘鸡、烤鸭、酸菜鱼、榴莲披萨）。下面会把候选里有这道菜的店筛出来，再按 6 项口味匹配度排序。</p>' +
+            '<div class="dish-search">' +
+            '<input id="dish-search-input" type="text" inputmode="search" maxlength="20" autocomplete="off" placeholder="直接搜具体菜：大盘鸡、烤鸭、酸菜鱼、榴莲披萨…" value="' + esc(pickQuery) + '">' +
+            '<button type="button" class="dish-search-clear' + (String(pickQuery || '').trim() ? ' show' : '') + '" id="dish-search-clear" aria-label="清空搜索">×</button>' +
+            '</div>';
+        if (hotRank.length) {
+            h += '<div class="dish-hot"><span>登记里点名的：</span>' +
+                hotRank.slice(0, 6).map(function (k) {
+                    return '<button type="button" class="dish-mini' + (pickDish === k ? ' on' : '') + '" data-pickdish="' + esc(k) + '">' + esc(k) + ' ×' + dishCnt[k] + '</button>';
+                }).join('') + '</div>';
+        }
+        h += '<div class="chips dish-chips" id="dish-filter">' +
+            DISHES.concat(DISH_EXTRA).map(function (it) {
+                return '<button type="button" class="chip' + (pickDish === it ? ' on' : '') + '" data-pickdish="' + esc(it) + '">' + esc(it) + '</button>';
+            }).join('') +
+            '</div>' +
+            '<div class="fhint">食材（鸡、鸭、鹅、鱼、虾蟹、牛羊肉）和做法（铁锅炖、烤串、水饺…）都在上面；选「自助餐」后还能再分两层：自助的哪种（小火锅 / 烤肉 / 烧烤涮锅 / 日料 / 西餐）＋主打什么（牛羊肉、海鲜、火锅涮菜、甜品水果…）。再点一次已选的可以取消，点选时会清空搜索词。</div>' +
+            '</div>' +
+            '<div id="dish-results">' + dishResultsHTML(scored, roster) + '</div>';
+        return h;
+    }
+
+    function currentScored() {
+        var roster = loadRoster();
+        return loadCands().map(function (c) { return { cand: c, sc: scoreCandidate(c, roster) }; })
+            .sort(function (a, b) { return b.sc.total - a.sc.total || (a.cand.ts || 0) - (b.cand.ts || 0); });
+    }
+
+    /* 当前界面实际「看得到」的候选池：拍板器只从这里面抽，保证抽到的就是眼前筛出来的店 */
+    function visiblePickPool(scored) {
+        if (pickMode !== 'dish') {
+            return { items: scored, label: scored.length ? '从全部 ' + scored.length + ' 家候选里抽' : '还没有候选餐厅' };
+        }
+        var q = String(pickQuery || '').trim();
+        if (q) {
+            var hits = scored.filter(function (it) { return searchCand(it.cand, q).hit; });
+            return { items: hits, label: hits.length ? '从搜「' + q + '」的 ' + hits.length + ' 家里抽' : '搜「' + q + '」没有结果' };
+        }
+        if (!pickDish) return { items: [], label: '先在左边选一样想吃的菜，或搜个菜名，再回来抽' };
+        var matches = scored.filter(function (it) { return candDishTags(it.cand).indexOf(pickDish) > -1; });
+        if (pickDish === '自助餐') {
+            matches = matches.filter(function (it) {
+                if (pickBuffetForm && candBuffetForm(it.cand) !== pickBuffetForm) return false;
+                if (pickBuffetFocus && candFocus(it.cand).indexOf(pickBuffetFocus) < 0) return false;
+                return true;
+            });
+            var tx = [pickDish, pickBuffetForm, pickBuffetFocus].filter(Boolean).join(' · ');
+            return { items: matches, label: matches.length ? '从「' + tx + '」的 ' + matches.length + ' 家里抽' : '「' + tx + '」没有符合条件的店' };
+        }
+        return { items: matches, label: matches.length ? '从「' + pickDish + '」的 ' + matches.length + ' 家里抽' : '「' + pickDish + '」暂时没有店' };
+    }
+    function deciderSubText() {
+        var pp = visiblePickPool(currentScored());
+        if (!pp.items.length) return pp.label || '先在左边选一样想吃的或搜个菜，再回来抽';
+        return pp.label + '，按匹配度加权随机';
+    }
+
+    function renderPick() {
+        var roster = loadRoster();
+        var cands = loadCands();
+        var view = $('#view');
+
+        if (!roster.length) {
+            view.innerHTML =
+                '<div class="page">' +
+                '<div class="page-head"><h1>选店助手</h1><p>把候选餐厅加进来，按全员口味算匹配度，帮你拍板</p></div>' +
+                '<div class="card empty-card"><div class="empty-emoji">🎯</div><h3>先有大家的登记</h3>' +
+                '<p>选店助手要拿全员的口味、预算和忌口来算匹配度。先登记自己，或在「汇总」页导入同学的登记码，再回来挑店。</p>' +
+                '<a class="btn btn-primary btn-block" href="#/register">去登记</a></div>' +
+                '</div>';
+            return;
+        }
+
+        var scored = currentScored();
+
+        var topVibe = topKey(countBy(roster.map(function (m) { return m.vibe; }))) || '都行';
+        actOffset = 0;
+
+        var modeSwitchHTML = '<div class="pick-mode-switch">' +
+            '<button type="button" class="pick-mode' + (pickMode === 'cuisine' ? ' on' : '') + '" data-pickmode="cuisine"><b>🥘 按菜系推荐</b><span>菜系、预算、辣度、忌口、口味、菜品六项综合打分</span></button>' +
+            '<button type="button" class="pick-mode' + (pickMode === 'dish' ? ' on' : '') + '" data-pickmode="dish"><b>🍗 按想吃的菜推荐</b><span>选鸡、鸭、鹅、铁锅炖…或直接搜具体菜名</span></button>' +
+            '</div>';
+
+        /* —— 拍板器：选不出来时，在当前筛出来的店里按匹配度加权随机抽一家 —— */
+        var decided = loadDecided();
+        var deciderHTML = '<div class="decider" id="decider">' +
+            '<div class="decider-head">' +
+            '<div><b>🎲 还是选不出来？</b><span class="decider-sub" id="decider-sub">' + esc(deciderSubText()) + '</span></div>' +
+            '<button type="button" class="btn btn-primary btn-sm" id="btn-decide">帮我拍板</button>' +
+            '</div>' +
+            (decided ? '<div class="decider-picked">✅ 本局已拍板：<b>' + esc(decided.name) + '</b>' + (decided.price ? '（人均 ¥' + decided.price + '）' : '') + '<button type="button" data-undecide="1">撤销</button></div>' : '') +
+            '<div class="decider-out" id="decider-out"></div>' +
+            '</div>';
+
+        /* —— 左栏：按菜系 → 综合推荐 + 候选列表；按想吃的菜 → 选食材/菜再筛店 —— */
+        var mainHtml = '';
+        if (pickMode === 'dish') {
+            mainHtml = dishModeMainHTML(scored, roster);
+        } else if (scored.length) {
+            var top = scored[0];
+            var topOk = top.sc.total >= 55;
+            var topLabel = top.sc.total >= 75 ? '🎯 综合推荐' : (topOk ? '🎯 当前最匹配' : '🎯 暂时没有合适的');
+            var topKm = parseDistKm(top.cand);
+            var topCommute = topKm ? commuteEstimate(topKm, roster.length) : null;
+            mainHtml += '<div class="card pick-result">' +
+                '<div class="pick-result-label">' + topLabel + '</div>' +
+                '<div class="pick-result-main">' +
+                '<div><h2>' + esc(top.cand.name) + '</h2>' +
+                '<p>' + esc(top.cand.cuisine) + ' · 人均 ¥' + top.cand.price + (top.cand.area ? ' · ' + esc(top.cand.area) : '') + ' · 口味' + esc(candLight(top.cand).replace('友好', '')) + '</p>' +
+                '<p class="pick-result-cost">💰 ' + roster.length + ' 人餐费约 ' + fmtMoney(top.cand.price * roster.length) + '（人均 ¥' + top.cand.price + ' × ' + roster.length + ' 人）</p>' +
+                factBitsHTML(top.cand) + '</div>' +
+                '<div class="score-ring"><b>' + top.sc.total + '</b><small>匹配度</small></div>' +
+                '</div>' +
+                '<p class="pick-result-reason">' + (topOk ? esc(top.sc.reasons[0] || '') : '现有候选都不太适合，建议再加几家不同类型的店。') + '</p>' +
+                (topCommute ? '<div class="pick-commute"><b>🚏 通勤估算</b><div class="commute-modes">' + commuteModesHTML(topCommute) + '</div><div class="commute-group">' + commuteGroupText(topCommute) + '</div></div>' : '') +
+                '</div>';
+
+            mainHtml += '<div class="card"><h3 class="sec-title">候选餐厅（' + scored.length + '）</h3>' +
+                scored.map(function (it) { return candHTML(it, roster); }).join('') + '</div>';
+        } else {
+            mainHtml += '<div class="card empty-card"><div class="empty-emoji">🍽️</div><h3>还没有候选餐厅</h3>' +
+                '<p>从「周边候选参考」一键加入，或手动添加一家。</p></div>';
+        }
+
+        /* —— 右栏：周边候选 + 手动添加 + 饭后活动 —— */
+        var sideHtml = '';
+
+        // 周边候选参考
+        var havePreset = {};
+        cands.forEach(function (c) { if (c.presetKey) havePreset[c.presetKey] = 1; });
+        var remaining = PRESET_CANDIDATES.filter(function (p) { return !havePreset[p.key]; });
+        if (remaining.length) {
+            sideHtml += '<div class="card"><h3 class="sec-title">周边候选参考（郑东校区）</h3>' +
+                '<p class="muted-p">学校郑东校区周边的真实餐厅，信息来自抖音生活服务公开商家页（2026-12-26 查询，人均、评分以平台实时为准）。点「加入候选」就能按全员口味打分。</p>' +
+                '<div style="margin-top:4px">' +
+                remaining.map(function (p) {
+                    var pe = commuteEstimate(p.distKm, roster.length);
+                    var brief = pe ? ' · 步行约 ' + pe.walk.min + ' 分 · 地铁往返 ' + fmtMoney(pe.metro.fare * 2) + '/人' : '';
+                    return '<div class="preset-row">' +
+                        '<div class="preset-info"><b>' + esc(p.name) + '</b>' +
+                        '<span>' + esc(p.cuisine) + ' · 人均 ¥' + p.price + ' · ' + esc(p.area) + brief + '</span></div>' +
+                        '<button type="button" class="preset-add" data-addpreset="' + esc(p.key) + '">加入候选</button>' +
+                        '</div>';
+                }).join('') +
+                '</div>' +
+                '<button type="button" class="btn btn-ghost btn-block btn-sm" id="btn-add-all-presets" style="margin-top:10px">＋ 全部加入候选（' + remaining.length + ' 家）</button>' +
+                '</div>';
+        }
+
+        // 手动添加候选餐厅
+        sideHtml += '<div class="card">' +
+            '<h3 class="sec-title">手动添加候选餐厅</h3>' +
+            '<div class="field" id="sec-c-name">' +
+            '  <div class="flabel"><span>店名<em>*</em></span></div>' +
+            '  <input class="input" id="c-name" maxlength="30" autocomplete="off" placeholder="比如：蜀大侠火锅（金水店）">' +
+            '</div>' +
+            '<div class="field" id="sec-c-cuisine">' +
+            '  <div class="flabel"><span>菜系<em>*</em></span><small>单选</small></div>' +
+            '  <div class="chips" data-cgroup="cuisine">' +
+            CUISINES.concat(['其他']).map(function (it) { return '<button type="button" class="chip" data-val="' + esc(it) + '">' + esc(it) + '</button>'; }).join('') +
+            '  </div>' +
+            '</div>' +
+            '<div class="field" id="sec-c-buffet" style="display:none">' +
+            '  <div class="flabel"><span>自助形态</span><small>选填 · 单选，选了才会进「自助的哪种」筛选</small></div>' +
+            '  <div class="chips" data-cgroup="buffetForm">' +
+            BUFFET_FORMS.map(function (it) { return '<button type="button" class="chip" data-val="' + esc(it) + '">' + esc(it) + '</button>'; }).join('') +
+            '  </div>' +
+            '  <div class="flabel" style="margin-top:10px"><span>主打品类</span><small>选填 · 可多选，进「主打什么」筛选</small></div>' +
+            '  <div class="chips" data-cgroup="focus" data-multi="1">' +
+            FOCUS_OPTS.map(function (it) { return '<button type="button" class="chip" data-val="' + esc(it) + '">' + esc(it) + '</button>'; }).join('') +
+            '  </div>' +
+            '</div>' +
+            '<div class="field" id="sec-c-price">' +
+            '  <div class="flabel"><span>人均价格（元）<em>*</em></span></div>' +
+            '  <input class="input" id="c-price" type="number" inputmode="numeric" min="0" max="999" placeholder="比如：65">' +
+            '</div>' +
+            '<div class="field" id="sec-c-spice">' +
+            '  <div class="flabel"><span>辣度情况<em>*</em></span><small>单选</small></div>' +
+            '  <div class="chips" data-cgroup="spice">' +
+            CAND_SPICES.map(function (it) { return '<button type="button" class="chip" data-val="' + esc(it) + '">' + esc(it) + '</button>'; }).join('') +
+            '  </div>' +
+            '</div>' +
+            '<div class="field">' +
+            '  <div class="flabel"><span>位置 / 距离</span><small>选填</small></div>' +
+            '  <input class="input" id="c-area" maxlength="24" autocomplete="off" placeholder="比如：学校东门步行 5 分钟">' +
+            '</div>' +
+            '<div class="field">' +
+            '  <div class="flabel"><span>距校区距离（公里）</span><small>选填，填了估算通勤费用</small></div>' +
+            '  <input class="input" id="c-dist" type="number" inputmode="decimal" min="0" max="50" step="0.1" placeholder="比如：1.2（也可以写 0.8）">' +
+            '</div>' +
+            '<div class="field">' +
+            '  <div class="flabel"><span>备注</span><small>选填</small></div>' +
+            '  <input class="input" id="c-note" maxlength="40" autocomplete="off" placeholder="比如：有大桌、能订位、有包厢">' +
+            '</div>' +
+            '<button type="button" class="btn btn-primary btn-block" id="btn-add-cand">加入候选并算匹配度</button>' +
+            '</div>';
+
+        // 饭后去哪儿
+        sideHtml += '<div class="card">' +
+            '<h3 class="sec-title">饭后去哪儿</h3>' +
+            '<p class="muted-p">' + (topVibe === '都行' ? '大家氛围偏好是「都行」，先看这几个' : '大家更偏「' + esc(topVibe) + '」，推荐这几项') + '。不满意就换一批。</p>' +
+            '<div class="act-list" id="act-list" style="margin-top:10px">' + actItemsHTML(activityPool(topVibe).slice(0, 3)) + '</div>' +
+            '<button type="button" class="btn btn-ghost btn-block btn-sm" id="btn-act-next" style="margin-top:10px">🎲 换一批</button>' +
+            '</div>';
+
+        var html = '<div class="page">' +
+            '<div class="page-head"><h1>选店助手</h1><p>把候选餐厅加进来，按全员口味算匹配度，帮你拍板</p></div>' +
+            '<div class="pick-grid">' +
+            '<div class="pick-main">' + modeSwitchHTML + deciderHTML + mainHtml + '</div>' +
+            '<div class="pick-side">' + sideHtml + '</div>' +
+            '</div>' +
+            '<p class="foot-note">匹配度 = 菜系 25% + 预算 20% + 辣度 20% + 忌口 15% + 口味轻重 10% + 想吃的菜 10%（没人填具体想吃的菜时这一项按满分计），仅供参考，最后看大家意愿。</p>' +
+            '<p class="foot-note">「帮我拍板」从当前筛出来的店里按匹配度加权随机抽一家（分越高抽中概率越大，不是必选最高分），只用来打破僵局；不满意点「再抽一次」，定下来点「就它了」，结果只存在本机。</p>' +
+            '<p class="foot-note">「按想吃的菜推荐」先用菜品 / 关键词筛选，排序仍用上面的匹配度；菜品标签来自内置店铺的招牌菜和手动添加时店名 / 备注 / 菜系里认出的关键词。</p>' +
+            '<p class="foot-note">店铺档案（评分、评价、营业时间、参考团购、标签、招牌菜）来自抖音生活服务公开商家页 2026-12-26 查询，价格为券后参考价，以平台实时信息为准。</p>' +
+            '<p class="foot-note foot-note-commute">通勤估算口径：步行 4.5km/h；共享单车 60 分钟内 ¥1.88（美团，青桔/哈啰 ¥1.99）；郑州地铁起步 ¥2 含 6km（6–13km ¥3，13–21km ¥4，之后每 9km +¥1）；纯电动出租车 ¥10 含 3km、超出 ¥2/km（夜间 22:00–05:00 另加 ¥2 未计入）。打车按 4 人 1 车计，实际以导航和平台实时价格为准。</p>' +
+            '</div>';
+
+        view.innerHTML = html;
+        bindPick(topVibe);
+    }
+
+    function bindPick(topVibe) {
+        var view = $('#view');
+
+        function failPick(secId, msg) {
+            toast(msg);
+            var el = document.getElementById(secId);
+            if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // 选店模式切换（按菜系 / 按想吃的菜）
+        $$('[data-pickmode]', view).forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var m = btn.getAttribute('data-pickmode');
+                if (m === pickMode) return;
+                pickMode = m;
+                pickBuffetForm = '';
+                pickBuffetFocus = '';
+                try { localStorage.setItem(PICK_MODE_KEY, m); } catch (e) {}
+                renderPick();
+                window.scrollTo(0, 0);
+            });
+        });
+
+        // 按想吃的菜筛选（单选，再点一次取消；点选时清空搜索词）
+        $$('[data-pickdish]', view).forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var d = btn.getAttribute('data-pickdish');
+                pickDish = (pickDish === d) ? '' : d;
+                pickQuery = '';
+                pickBuffetForm = '';
+                pickBuffetFocus = '';
+                renderPick();
+            });
+        });
+
+        // 「自助餐」二级细分：自助的哪种（形态）＋ 主打什么（品类），点选即筛，再点一次取消
+        // 结果区是整块 innerHTML 重绘的，所以在持久存在的 #view 上做一次事件委托
+        if (!view._subBound) {
+            view._subBound = true;
+            view.addEventListener('click', function (e) {
+                var chip = e.target.closest ? e.target.closest('[data-subform],[data-subfocus]') : null;
+                if (!chip || !view.contains(chip)) return;
+                if (chip.hasAttribute('data-subform')) {
+                    var v = chip.getAttribute('data-subform');
+                    pickBuffetForm = (pickBuffetForm === v) ? '' : v;
+                } else {
+                    var f = chip.getAttribute('data-subfocus');
+                    pickBuffetFocus = (pickBuffetFocus === f) ? '' : f;
+                }
+                var box = $('#dish-results', view);
+                if (box) box.innerHTML = dishResultsHTML(currentScored(), loadRoster());
+                var subEl = $('#decider-sub', view);
+                if (subEl) subEl.textContent = deciderSubText();
+            });
+        }
+
+        // 搜具体菜名：只刷新结果区，输入框保持焦点
+        var searchIn = $('#dish-search-input', view);
+        if (searchIn) {
+            function refreshDishResults() {
+                var clr = $('#dish-search-clear', view);
+                if (clr) clr.classList.toggle('show', String(pickQuery || '').trim().length > 0);
+                var box = $('#dish-results', view);
+                if (box) box.innerHTML = dishResultsHTML(currentScored(), loadRoster());
+                var subEl = $('#decider-sub', view);
+                if (subEl) subEl.textContent = deciderSubText();
+            }
+            searchIn.addEventListener('input', function () {
+                pickQuery = searchIn.value;
+                refreshDishResults();
+            });
+            var clrBtn = $('#dish-search-clear', view);
+            if (clrBtn) clrBtn.addEventListener('click', function () {
+                searchIn.value = '';
+                pickQuery = '';
+                refreshDishResults();
+                searchIn.focus();
+            });
+        }
+
+        // 移除候选
+        $$('[data-delcand]', view).forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var id = btn.getAttribute('data-delcand');
+                var list = loadCands();
+                var t = null;
+                for (var i = 0; i < list.length; i++) if (list[i].id === id) t = list[i];
+                if (!t) return;
+                if (!confirm('移除候选「' + t.name + '」？')) return;
+                saveCands(list.filter(function (x) { return x.id !== id; }));
+                renderPick();
+                toast('已移除候选「' + t.name + '」');
+            });
+        });
+
+        // 周边候选加入
+        function addPresets(listToAdd) {
+            var list = loadCands();
+            var have = {};
+            list.forEach(function (c) { if (c.presetKey) have[c.presetKey] = 1; });
+            var added = 0;
+            listToAdd.forEach(function (p) {
+                if (have[p.key]) return;
+                list.push({
+                    id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                    presetKey: p.key,
+                    name: p.name, cuisine: p.cuisine, price: p.price, spice: p.spice,
+                    distKm: p.distKm || 0, area: p.area, note: p.note,
+                    dishTags: (p.dishTags || []).slice(), dishInfo: p.dishInfo || {}, ts: Date.now()
+                });
+                have[p.key] = 1;
+                added++;
+            });
+            saveCands(list);
+            return added;
+        }
+
+        $$('[data-addpreset]', view).forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var key = btn.getAttribute('data-addpreset');
+                var p = null;
+                PRESET_CANDIDATES.forEach(function (x) { if (x.key === key) p = x; });
+                if (!p) return;
+                addPresets([p]);
+                renderPick();
+                toast('已加入候选：' + p.name);
+            });
+        });
+        var btnAll = $('#btn-add-all-presets', view);
+        if (btnAll) btnAll.addEventListener('click', function () {
+            var have = {};
+            loadCands().forEach(function (c) { if (c.presetKey) have[c.presetKey] = 1; });
+            var rest = PRESET_CANDIDATES.filter(function (p) { return !have[p.key]; });
+            var added = addPresets(rest);
+            renderPick();
+            toast(added ? '已加入 ' + added + ' 家周边候选' : '这些候选都已经加过了');
+        });
+
+        // 手动添加
+        var form = { cuisine: '', spice: '', buffetForm: '', focus: [] };
+        var nameIn = $('#c-name', view);
+        var priceIn = $('#c-price', view);
+        var areaIn = $('#c-area', view);
+        var distIn = $('#c-dist', view);
+        var noteIn = $('#c-note', view);
+
+        $$('.chips[data-cgroup]', view).forEach(function (box) {
+            var group = box.getAttribute('data-cgroup');
+            var multi = box.getAttribute('data-multi') === '1';
+            box.addEventListener('click', function (e) {
+                var chip = e.target.closest ? e.target.closest('.chip') : null;
+                if (!chip || !box.contains(chip)) return;
+                var val = chip.getAttribute('data-val');
+                if (multi) {
+                    chip.classList.toggle('on');
+                    var arr = Array.isArray(form[group]) ? form[group] : [];
+                    if (chip.classList.contains('on')) { if (arr.indexOf(val) < 0) arr.push(val); }
+                    else arr = arr.filter(function (x) { return x !== val; });
+                    form[group] = arr;
+                    return;
+                }
+                var wasOn = chip.classList.contains('on');
+                $$('.chip', box).forEach(function (c) { c.classList.remove('on'); });
+                if (wasOn) { form[group] = ''; }
+                else { chip.classList.add('on'); form[group] = val; }
+                if (group === 'cuisine') {
+                    var bf = $('#sec-c-buffet', view);
+                    if (bf) {
+                        bf.style.display = (form.cuisine === '自助餐') ? '' : 'none';
+                        if (form.cuisine !== '自助餐') {
+                            $$('.chip', bf).forEach(function (c) { c.classList.remove('on'); });
+                            form.buffetForm = '';
+                            form.focus = [];
+                        }
+                    }
+                }
+            });
+        });
+
+        $('#btn-add-cand', view).addEventListener('click', function () {
+            var nm = (nameIn.value || '').trim();
+            var price = parseInt(priceIn.value, 10);
+            if (!nm) { failPick('sec-c-name', '先填一下店名'); return; }
+            if (!form.cuisine) { failPick('sec-c-cuisine', '选一下这家店的菜系'); return; }
+            if (!price || price < 1) { failPick('sec-c-price', '填一下人均价格（元）'); return; }
+            if (!form.spice) { failPick('sec-c-spice', '选一下这家店的辣度情况'); return; }
+            var distVal = parseFloat(distIn.value);
+            if (distIn.value && !(distVal > 0 && distVal <= 50)) { failPick('c-dist', '距校区距离填 0–50 之间的公里数，比如 1.2'); return; }
+            var distKm = distVal > 0 ? Math.round(distVal * 100) / 100 : 0;
+            var area = (areaIn.value || '').trim();
+            var note = (noteIn.value || '').trim();
+            var newCand = {
+                id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                name: nm, cuisine: form.cuisine, price: price, spice: form.spice,
+                distKm: distKm, area: area, note: note, ts: Date.now()
+            };
+            newCand.dishTags = inferDishTags(newCand);
+            newCand.dishInfo = {};
+            if (form.cuisine === '自助餐') {
+                if (form.buffetForm) newCand.buffetForm = form.buffetForm;
+                if (form.focus && form.focus.length) newCand.focus = form.focus.slice();
+            }
+            var list = loadCands();
+            list.push(newCand);
+            saveCands(list);
+            renderPick();
+            window.scrollTo(0, 0);
+            toast('已加入候选：' + nm);
+        });
+
+        // 🎲 帮我拍板：在当前筛出来的店里按匹配度加权随机抽一家
+        var btnDecide = $('#btn-decide', view);
+        var decOut = $('#decider-out', view);
+        function rollPick() {
+            var roster = loadRoster();
+            var pool = visiblePickPool(currentScored()).items;
+            if (!pool.length) { toast('当前这里没有可抽的店，先换个菜或取消筛选'); return; }
+            var totalW = 0;
+            pool.forEach(function (it) { totalW += Math.max(20, it.sc.total); });
+            var r = Math.random() * totalW, acc = 0, pick = pool[pool.length - 1];
+            for (var i = 0; i < pool.length; i++) {
+                acc += Math.max(20, pool[i].sc.total);
+                if (r < acc) { pick = pool[i]; break; }
+            }
+            var c = pick.cand, sc = pick.sc;
+            var reason = (sc.reasons && sc.reasons.length) ? sc.reasons[0] : '';
+            decOut.innerHTML = '<div class="decider-result">' +
+                '<div class="decider-line"><b>' + esc(c.name) + '</b><span class="cand-tag ' + sc.tagCls + '">' + sc.tag + '</span><span class="decider-score">匹配度 ' + sc.total + '</span></div>' +
+                '<div class="decider-meta">' + esc(c.cuisine) + ' · 人均 ¥' + c.price + (c.area ? ' · ' + esc(c.area) : '') + ' · ' + roster.length + ' 人餐费约 ' + fmtMoney(c.price * roster.length) + '</div>' +
+                (reason ? '<div class="decider-reason">✓ ' + esc(reason) + '</div>' : '') +
+                '<div class="decider-actions">' +
+                '<button type="button" class="decider-btn primary" data-decide-keep="' + esc(c.id) + '">✓ 就它了</button>' +
+                '<button type="button" class="decider-btn" id="btn-decide-again">🎲 再抽一次</button>' +
+                '</div></div>';
+        }
+        if (btnDecide && decOut) btnDecide.addEventListener('click', rollPick);
+        if (decOut) decOut.addEventListener('click', function (e) {
+            var t = e.target;
+            if (!t || !t.closest) return;
+            if (t.closest('#btn-decide-again')) { rollPick(); return; }
+            var keep = t.closest('[data-decide-keep]');
+            if (keep) {
+                var id = keep.getAttribute('data-decide-keep');
+                var cs = loadCands();
+                var found = null;
+                for (var i = 0; i < cs.length; i++) if (cs[i].id === id) found = cs[i];
+                if (!found) return;
+                saveDecided({ id: found.id, name: found.name, price: found.price, ts: Date.now() });
+                renderPick();
+                toast('已拍板：' + found.name);
+            }
+        });
+        var btnUndo = $('[data-undecide]', view);
+        if (btnUndo) btnUndo.addEventListener('click', function () {
+            saveDecided(null);
+            renderPick();
+            toast('已撤销拍板');
+        });
+
+        // 饭后活动换一批
+        var btnAct = $('#btn-act-next', view);
+        if (btnAct) btnAct.addEventListener('click', function () {
+            var pool = activityPool(topVibe);
+            actOffset += 3;
+            var items = [];
+            for (var i = 0; i < 3; i++) items.push(pool[(actOffset + i) % pool.length]);
+            $('#act-list', view).innerHTML = actItemsHTML(items);
+        });
+    }
+
+    /* ================= 启动 ================= */
+    window.addEventListener('hashchange', render);
+    if (!location.hash) {
+        try { history.replaceState(null, '', '#/home'); } catch (e) {}
+    }
+    render();
+})();
+</script>
+</body>
+</html>
